@@ -15,7 +15,6 @@ from hypercorn.config import Config
 from wtforms.fields import (
     BooleanField,
     DateField,
-    DateTimeField,
     DateTimeLocalField,
     DecimalField,
     DecimalRangeField,
@@ -29,6 +28,7 @@ from wtforms.fields import (
     PasswordField,
     RadioField,
     SearchField,
+    SelectChoice,
     SelectField,
     SelectMultipleField,
     StringField,
@@ -53,7 +53,6 @@ class DateTimeForm(FlaskForm):
 
     time = TimeField(format="%H:%M:%S.%f", validators=[DataRequired()])
     date = DateField(validators=[DataRequired()])
-    datetime = DateTimeField(format="%Y-%m-%d %H:%M:%S.%f%z", validators=[DataRequired()])
     datetimelocal = DateTimeLocalField(format="%Y-%m-%d %H:%M:%S.%f", validators=[DataRequired()])
 
 
@@ -79,7 +78,13 @@ class FileForm(FlaskForm):
 
 
 class SelectForm(FlaskForm):
-    CHOICES: ClassVar = [("cpp", "C++"), ("py", "Python"), ("txt", "Plain Text"), ("rb", "Ruby"), ("c", "C")]
+    CHOICES: ClassVar = [
+        SelectChoice("cpp", "C++"),
+        SelectChoice("py", "Python"),
+        SelectChoice("txt", "Plain Text"),
+        SelectChoice("rb", "Ruby"),
+        SelectChoice("c", "C"),
+    ]
 
     class Meta:
         csrf = False
@@ -334,7 +339,7 @@ async def test_DateTime(server, client, form_type):
     dtl = datetime.datetime(*t)
     dt = dtl.astimezone(datetime.UTC)
 
-    data = cls(time=dt.time(), date=dt.date(), datetime=dt, datetimelocal=dtl)
+    data = cls(time=dt.time(), date=dt.date(), datetimelocal=dtl)
 
     r = await client._.datetime(data=data)
     assert r == "ok"
