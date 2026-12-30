@@ -177,7 +177,7 @@ def test_pets(api, login):
         isinstance(r, ApiResponse)
         and r.code == 200
         and r.type == "unknown"
-        and r.message == "additionalMetadata: yes\nFile uploaded to ./test.png, 5783 bytes"
+        and r.message == "additionalMetadata: yes\nUploaded test.png, 5783 bytes"
     )
 
     # getPetById
