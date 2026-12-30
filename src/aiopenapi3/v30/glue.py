@@ -583,9 +583,7 @@ class Request(RequestBase):
 
         return headers, expected_media.schema_
 
-    def _process_sequence(
-        self, result: httpx2.Response
-    ) -> tuple["ResponseHeadersType", Optional["v3xMediaTypeType"], str]:
+    def _process_sequence(self, result: httpx2.Response) -> tuple["ResponseHeadersType", "v3xMediaTypeType", str]:
         status_code = str(result.status_code)
         content_type = result.headers.get("Content-Type", None)
 
