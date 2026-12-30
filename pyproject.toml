@@ -181,6 +181,6 @@ exclude_also = [
 
 [tool.coverage.run]
 omit = [
-    "aiopenapi3/_types.py",
-    "aiopenapi3/__main__.py",
+    "src/aiopenapi3/_types.py",
+    "src/aiopenapi3/__main__.py",
 ]
