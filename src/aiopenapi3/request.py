@@ -222,6 +222,14 @@ class RequestBase:
         # values are quoted by the parameter codecs, a dot segment would still be removed
         return {k: "%2E" * len(v) if v in (".", "..") else v for k, v in params.items()}
 
+    @staticmethod
+    def _sequence_item_schema(media: "MediaTypeType", content_type: str) -> "SchemaType":
+        from . import v32
+
+        if not isinstance(media, v32.MediaType) or media.itemSchema is None:
+            raise ValueError(f"{content_type} requires an OpenAPI 3.2 Media Type Object with itemSchema")
+        return media.itemSchema
+
     def _build_req(self, session: httpx2.Client | httpx2.AsyncClient) -> httpx2.Request:
         url: yarl.URL = self.api.url
 
@@ -325,7 +333,7 @@ class RequestBase:
             https://jsonlines.org/
             https://github.com/ndjson/ndjson-spec
             """
-            schema_ = expected_media.itemSchema
+            schema_ = self._sequence_item_schema(expected_media, content_type)
 
             def iter_json(response: httpx2.Response) -> Iterator["JSON"]:
                 for i in response.iter_lines():
@@ -336,7 +344,7 @@ class RequestBase:
             JSON Text Sequence
             https://datatracker.ietf.org/doc/html/rfc7464
             """
-            schema_ = expected_media.itemSchema
+            schema_ = self._sequence_item_schema(expected_media, content_type)
             import jsonseq.decode
 
             def iter_json(response: httpx2.Response) -> Iterator["JSON"]:
@@ -349,7 +357,7 @@ class RequestBase:
             Server-Sent Events (SSE)
             https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events
             """
-            schema_ = expected_media.itemSchema
+            schema_ = self._sequence_item_schema(expected_media, content_type)
 
             def iter_json(response: httpx2.Response) -> Iterator["JSON"]:
                 for chunk in response.iter_text():
@@ -521,7 +529,7 @@ class AsyncRequestBase(RequestBase):
             https://jsonlines.org/
             https://github.com/ndjson/ndjson-spec
             """
-            schema_ = expected_media.itemSchema
+            schema_ = self._sequence_item_schema(expected_media, content_type)
 
             async def aiter_json(response: httpx2.Response) -> AsyncIterator["JSON"]:
                 async for i in response.aiter_lines():
@@ -532,7 +540,7 @@ class AsyncRequestBase(RequestBase):
             JSON Text Sequence
             https://datatracker.ietf.org/doc/html/rfc7464
             """
-            schema_ = expected_media.itemSchema
+            schema_ = self._sequence_item_schema(expected_media, content_type)
             import jsonseq.decode
 
             async def aiter_json(response: httpx2.Response) -> AsyncIterator["JSON"]:
@@ -548,7 +556,7 @@ class AsyncRequestBase(RequestBase):
             https://html.spec.whatwg.org/multipage/server-sent-events.html#parsing-an-event-stream
             https://github.com/mpetazzoni/sseclient/blob/main/sseclient/__init__.py#L36
             """
-            schema_ = expected_media.itemSchema
+            schema_ = self._sequence_item_schema(expected_media, content_type)
 
             async def aiter_json(response: httpx2.Response) -> AsyncIterator["JSON"]:
 

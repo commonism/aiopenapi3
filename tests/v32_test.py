@@ -217,3 +217,27 @@ def test_Tag(httpx2_mock, with_schema_tags_v32):
         "external.partner.test",
         "external.partner.x",
     ]
+
+
+@pytest.mark.parametrize("version, mediatype", [("3.1.0", {"schema": {}}), ("3.2.0", {"schema": {}})])
+def test_MediaType_itemSchema_required(httpx2_mock, version, mediatype):
+    spec = {
+        "openapi": version,
+        "info": {"title": "", "version": ""},
+        "servers": [{"url": "https://example.org/api/"}],
+        "paths": {
+            "/jsonl": {
+                "get": {
+                    "operationId": "jsonl",
+                    "responses": {"200": {"description": "", "content": {"application/jsonl": mediatype}}},
+                }
+            }
+        },
+    }
+    httpx2_mock.add_response(headers={"Content-Type": "application/jsonl"}, content=b"{}\n")
+    api = OpenAPI("https://example.org/api/", spec, session_factory=httpx2.Client)
+    with (
+        pytest.raises(ValueError, match="requires an OpenAPI 3.2 Media Type Object with itemSchema"),
+        api.createRequest("jsonl").sequence(),
+    ):
+        pass
