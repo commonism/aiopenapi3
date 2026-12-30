@@ -33,13 +33,13 @@ if typing.TYPE_CHECKING:
 def in_body(x: Union["Parameter", "Reference"]) -> TypeGuard["Parameter"]:
     if isinstance(x, Parameter):
         return x.in_ == "body"
-    return in_body(x._target)
+    return in_body(cast(Union["Parameter", "Reference"], x._target))
 
 
 def in_not_body(x: Union["Parameter", "Reference"]) -> TypeGuard["Parameter"]:
     if isinstance(x, Parameter):
         return x.in_ != "body"
-    return in_not_body(x._target)
+    return in_not_body(cast(Union["Parameter", "Reference"], x._target))
 
 
 class Request(RequestBase):
@@ -59,7 +59,8 @@ class Request(RequestBase):
     @property
     def data(self) -> Optional["Schema"]:
         try:
-            return self._data_parameter.schema_
+            # a Reference proxies attribute access to its target Schema
+            return cast(Optional["Schema"], self._data_parameter.schema_)
         except ValueError:
             return None
 
@@ -249,7 +250,8 @@ class Request(RequestBase):
                 f"""Unexpected response {result.status_code} from {self.operation.operationId} (expected one of {options}), no default is defined""",
                 result,
             )
-        return expected_response
+        # a Reference proxies attribute access to its target Response
+        return cast("v20ResponseType", expected_response)
 
     def _process__headers(
         self, result: httpx2.Response, headers: dict[str, str], expected_response: "v20ResponseType"
@@ -306,7 +308,7 @@ class Request(RequestBase):
         if status_code == "204":
             return rheaders, None
 
-        if content_type not in (produces := (self.operation.produces or self.api._root.produces)):
+        if content_type not in (produces := (self.operation.produces or self.root.produces)):
             raise ContentTypeError(
                 self.operation,
                 content_type,

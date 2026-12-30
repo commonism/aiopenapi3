@@ -40,6 +40,7 @@ if typing.TYPE_CHECKING:
         SchemaType,
         ServerType,
         TagType,
+        v3xPathItemType,
     )
 
 log = logging.getLogger("aiopenapi3.request")
@@ -418,7 +419,7 @@ class RequestBase:
 
     @property
     @abc.abstractmethod
-    def parameters(self) -> list["ParameterType"]:
+    def parameters(self) -> Sequence["ParameterType"]:
         """
         :return: list of :class:`aiopenapi3.base.ParameterBase` which can be used to inspect the required/optional parameters of the requested Operation
         """
@@ -614,7 +615,7 @@ class OperationIndex:
     class OperationTag:
         def __init__(self, oi: "OperationIndex") -> None:
             self._oi = oi
-            self._operations: dict[str, tuple[HTTPMethodType, str, OperationType, list[ServerType] | None]] = {}
+            self._operations: dict[str, tuple[str, str, OperationType, Sequence[ServerType] | None]] = {}
             self._tags: dict[str, OperationIndex.OperationTag] = {}
 
         def __getattr__(self, item) -> RequestBase:
@@ -677,16 +678,17 @@ class OperationIndex:
         self._api: OpenAPI = api
         self._root: RootType = api._root
 
-        self._operations: dict[str, tuple[HTTPMethodType, str, OperationType, list[ServerType] | None]] = {}
+        self._operations: dict[str, tuple[str, str, OperationType, Sequence[ServerType] | None]] = {}
         self._tags: dict[str, OperationIndex.OperationTag] = collections.defaultdict(
             lambda: OperationIndex.OperationTag(self)
         )
         pi: PathItemType
         for path, pi in self._root.paths.items():
             op: OperationType
-            servers: list[ServerType] | None
+            servers: Sequence[ServerType] | None
             if pi.ref:
-                pi = pi.ref._target
+                # _resolve_references replaced the $ref string with a Reference
+                pi = cast("PathItemType", cast(ReferenceBase, pi.ref)._target)
             for method in pi.model_fields_set & HTTP_METHODS:
                 op = getattr(pi, method)
                 if op.operationId is None:
@@ -694,7 +696,7 @@ class OperationIndex:
                 operationId = op.operationId.replace(" ", "_")
                 # v20 does not have server
                 if hasattr(op, "servers"):
-                    servers = op.servers or pi.servers or None
+                    servers = op.servers or cast("v3xPathItemType", pi).servers or None
                 else:
                     servers = None
                 item = (method, path, op, servers)
@@ -733,7 +735,7 @@ class OperationIndex:
                         if op.operationId is None:
                             continue
                         operationId = op.operationId.replace(" ", "_")
-                        servers = op.servers or pi.servers or None
+                        servers = op.servers or cast("v3xPathItemType", pi).servers or None
                         item = (method, path, op, servers)
                         if use_operation_tags and op.tags:
                             for tag in op.tags:
