@@ -241,7 +241,7 @@ class _ParameterCodec:
             return {}
 
         if type_ == "array":
-            value = sep.join(value)
+            value = sep.join(map(str, value))
         elif type_ == "object":
             values = value if isinstance(value, dict) else value.model_dump(exclude_unset=True)
             value = sep.join([f"{k}{sep}{v}" for k, v in values.items()])

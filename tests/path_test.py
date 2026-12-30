@@ -446,6 +446,19 @@ def test_paths_parameter_format_complex(httpx2_mock, with_paths_parameter_format
     assert r
 
 
+@pytest.mark.parametrize(
+    "in_, style, expected", [("path", "matrix", ";a=1,2"), ("path", "label", ".1.2"), ("query", "pipeDelimited", "1|2")]
+)
+def test_paths_parameter_format_array_items(in_, style, expected):
+    from aiopenapi3.v30.parameter import Parameter
+
+    schema = {"type": "array", "items": {"type": "integer"}}
+    p = Parameter.model_validate(
+        {"name": "a", "in": in_, "required": True, "style": style, "explode": False, "schema": schema}
+    )
+    assert p._encode("a", [1, 2]) == {"a": expected}
+
+
 def test_paths_response_header(httpx2_mock, with_paths_response_header):
     httpx2_mock.add_response(
         headers={"Content-Type": "application/json", "X-required": "1", "X-optional": "1,2,3"}, json="get"
