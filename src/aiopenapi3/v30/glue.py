@@ -28,13 +28,17 @@ import aiopenapi3.v30.media
 
 from ..errors import ContentTypeError, HeadersMissingError, HTTPStatusError, ResponseDecodingError, ResponseSchemaError
 from ..request import AsyncRequestBase, RequestBase
+from ..v31.paths import Operation as v31Operation
 from ..v31.root import Root as v31Root
+from ..v32.paths import Operation as v32Operation
+from ..v32.root import Root as v32Root
 from .formdata import (
     MultipartParameter,
     encode_multipart_parameters,
     parameters_from_multipart,
     parameters_from_urlencoded,
 )
+from .paths import Operation as v30Operation
 from .root import Root as v30Root
 
 if TYPE_CHECKING:
@@ -59,7 +63,8 @@ if TYPE_CHECKING:
 
 
 class Request(RequestBase):
-    root: v30Root | v31Root
+    root: v30Root | v31Root | v32Root
+    operation: v30Operation | v31Operation | v32Operation
 
     @property
     def security(self):
