@@ -4,8 +4,8 @@ import pathlib
 import pickle
 import random
 import typing
-from collections.abc import Callable
-from typing import Any, ForwardRef, Optional, TypeGuard, cast
+from collections.abc import Callable, Sequence
+from typing import Any, ForwardRef, Optional, TypeGuard, Union, cast
 
 import httpx2
 import yarl
@@ -21,8 +21,7 @@ from .json import JSONReference
 from .loader import Loader, NullLoader
 from .model import Model, is_basemodel
 from .plugin import Plugin, Plugins
-from .request import HTTP_METHODS, OperationIndex, RequestBase
-from .v30.paths import Operation
+from .request import HTTP_METHODS, OperationIndex
 
 if typing.TYPE_CHECKING:
     from ._types import (
@@ -30,6 +29,7 @@ if typing.TYPE_CHECKING:
         HTTPMethodType,
         OperationType,
         PathItemType,
+        ReferenceType,
         RequestType,
         RootType,
         SchemaType,
@@ -41,12 +41,10 @@ def has_components(y: Optional["RootType"]) -> TypeGuard[v30.Root | v31.Root | v
     #    return all([typing.cast("RootType", y), typing.cast("RootType", y).components])
     #    return isinstance(y, (v30.Root, v31.Root))
     #    return all([y, y.components])
-    if y is None:
-        return False
-    return y.components is not None
+    return isinstance(y, (v30.Root, v31.Root, v32.Root)) and y.components is not None
 
 
-def is_schema(v: tuple[str, "SchemaType"]) -> TypeGuard["SchemaType"]:
+def is_schema(v: tuple[str, Any]) -> TypeGuard[tuple[str, "SchemaType"]]:
     return isinstance(v[1], (v20.Schema, v30.Schema, v31.Schema, v32.Schema))
 
 
@@ -249,7 +247,7 @@ class OpenAPI:
         Loader - loading referenced documents
         """
 
-        self._createRequest: Callable[[OpenAPI, str, str, OperationType, list[ServerType] | None], RequestBase]
+        self._createRequest: Callable[[OpenAPI, str, str, OperationType, Sequence[ServerType] | None], RequestType]
         """
         creates the Async/Request for the protocol required
         """
@@ -283,7 +281,7 @@ class OpenAPI:
         server variable mapping
         """
 
-        self._server_select: Callable[[list[ServerType]], ServerType] = random.choice
+        self._server_select: Callable[[Sequence[ServerType]], ServerType] = random.choice
 
         self._init_plugins(plugins)
         """
@@ -369,7 +367,7 @@ class OpenAPI:
                 obj: PathItemType
                 for path, obj in self.paths.items():
                     for m in obj.model_fields_set & HTTP_METHODS:
-                        op: Operation = getattr(obj, m)
+                        op: v20.Operation = getattr(obj, m)
                         op._validate_path_parameters(obj, path, (m, cast(str, op.operationId)))
                         if op.operationId is None:
                             continue
@@ -437,29 +435,36 @@ class OpenAPI:
         combined_attributes = cls._get_combined_attributes(schema)
         return {
             id(item._target) if isinstance(item, ReferenceBase) else id(item): (
-                item._target if isinstance(item, ReferenceBase) else item
+                cast("SchemaType", item._target if isinstance(item, ReferenceBase) else item)
             )
             for item in combined_attributes
             if isinstance(item, (ReferenceBase, SchemaBase)) and id(item) not in processed
         }
 
     @classmethod
-    def _iterate_schemas(cls, schemas: dict[int, "SchemaType"], next_set: set[int], processed: set[int]) -> set[int]:
+    def _iterate_schemas(
+        cls, schemas: dict[int, Union["SchemaType", "ReferenceType"]], next_set: set[int], processed: set[int]
+    ) -> set[int]:
         """Iteratively collect all schemas related to the starting set."""
         while next_set:
             processed.update(next_set)
             # Using dictionary comprehension to combine the results,
             # which seems more efficient than ChainMap
-            new = {k: v for i in next_set for k, v in cls._process_schema_attributes(schemas[i], processed).items()}
+            # a Reference proxies attribute access to its target Schema
+            new = {
+                k: v
+                for i in next_set
+                for k, v in cls._process_schema_attributes(cast("SchemaType", schemas[i]), processed).items()
+            }
             next_set = set(new.keys()) - processed
             schemas.update(new)
             processed.update(next_set)
         return processed
 
-    def _init_schema_types_collect(self, only_required: bool) -> dict[str, "SchemaType"]:
-        byname: dict[str, SchemaType] = {}
+    def _init_schema_types_collect(self, only_required: bool) -> dict[str, Union["SchemaType", "ReferenceType"]]:
+        byname: dict[str, SchemaType | ReferenceType] = {}
 
-        op: Operation
+        op: OperationType
         if isinstance(self._root, v20.Root):
             documents = cast(list[v20.Root], self._documents.values())
             # Schema
@@ -517,7 +522,7 @@ class OpenAPI:
                     for parameter in op.parameters + obj.parameters:
                         if parameter.schema_:
                             if isinstance(parameter.schema_, ReferenceBase):
-                                schema = parameter.schema_._target
+                                schema = cast("SchemaType", parameter.schema_._target)
                             else:
                                 schema = parameter.schema_
                             # assert schema is not None
@@ -527,7 +532,7 @@ class OpenAPI:
                         else:
                             for key, mto in parameter.content.items():
                                 if isinstance(mto.schema_, ReferenceBase):
-                                    schema = mto.schema_._target
+                                    schema = cast("SchemaType", mto.schema_._target)
                                 else:
                                     schema = mto.schema_
                                 # assert schema is not None
@@ -575,8 +580,8 @@ class OpenAPI:
         return byname
 
     def _init_schema_types(self, only_required: bool) -> None:
-        byname: dict[str, SchemaType] = self._init_schema_types_collect(only_required)
-        byid: dict[int, SchemaType] = {id(i): i for i in byname.values()}
+        byname: dict[str, SchemaType | ReferenceType] = self._init_schema_types_collect(only_required)
+        byid: dict[int, SchemaType | ReferenceType] = {id(i): i for i in byname.values()}
         data: set[int] = set(byid.keys())
         todo: set[int] = self._iterate_schemas(byid, data, set())
         types: dict[str, type[BaseModel | int | str | float | bool] | ForwardRef] = {}
@@ -586,7 +591,7 @@ class OpenAPI:
         """
         #        from . import v32
         resolved: list[SchemaType] = [
-            byid[x]._target if isinstance(byid[x], ReferenceBase) else byid[x] for x in todo | data
+            cast("SchemaType", s._target) if isinstance(s := byid[x], ReferenceBase) else s for x in todo | data
         ]
         self.plugins.init.resolved(initialized=self._root, resolved=resolved)
 
@@ -645,6 +650,8 @@ class OpenAPI:
             else:
                 host, port = base.host, base.port
 
+            if host is None:
+                raise ValueError(f"no host in the description document or its url {base}")
             path = self._root.basePath or base.path
 
             r = yarl.URL.build(scheme=scheme, host=host, port=port, path=path)
@@ -743,6 +750,7 @@ class OpenAPI:
                 if isinstance(self._root, v20.Root):
                     servers = None
                 elif isinstance(self._root, (v30.Root, v31.Root, v32.Root)):
+                    operation = cast(v30.Operation | v31.Operation | v32.Operation, operation)
                     servers = operation.servers or pathitem.servers or self.servers
                 else:
                     raise TypeError(self._root)
@@ -752,7 +760,7 @@ class OpenAPI:
         except Exception as e:
             raise aiopenapi3.errors.RequestError(operation, request, None, {}) from e
 
-    def resolve_jr(self, root: RootBase, obj, value: Reference):
+    def resolve_jr(self, root: RootBase, obj, value: ReferenceBase):
         """
         Resolve a `JSON Reference<https://datatracker.ietf.org/doc/html/draft-pbryan-zyp-json-ref-03>`_ in our documents
 

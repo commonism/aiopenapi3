@@ -4,7 +4,7 @@ import contextlib
 import json
 import logging
 import typing
-from collections.abc import AsyncGenerator, AsyncIterator, Generator, Iterator
+from collections.abc import AsyncGenerator, AsyncIterator, Generator, Iterator, Sequence
 from contextlib import aclosing, closing
 from typing import Any, NamedTuple, Optional, Union, cast
 
@@ -112,7 +112,7 @@ class RequestBase:
         method: "HTTPMethodType",
         path: str,
         operation: "OperationType",
-        servers: list["ServerType"] | None,
+        servers: Sequence["ServerType"] | None,
     ):
         self.api: OpenAPI = api
         """
@@ -149,7 +149,7 @@ class RequestBase:
         RequestParameter
         """
 
-        self.servers: list[ServerType] | None = servers
+        self.servers: Sequence[ServerType] | None = servers
         """
         Servers to use for this request
         """
