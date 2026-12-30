@@ -174,14 +174,6 @@ allow_redefinition = true
 module = ["ijson.*", "jsonseq.*"]
 ignore_missing_imports = true
 
-[[tool.mypy.overrides]]
-# not clean yet - drop a module from this list once mypy passes for it
-module = [
-    "aiopenapi3.v20.glue",
-    "aiopenapi3.v30.glue",
-]
-ignore_errors = true
-
 [tool.coverage.report]
 exclude_also = [
     "if (typing\\.)?TYPE_CHECKING:"
