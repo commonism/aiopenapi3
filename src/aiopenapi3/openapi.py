@@ -496,15 +496,6 @@ class OpenAPI:
                             else:
                                 raise TypeError(f"{type(response)} at {path}")
 
-            # Response
-            for byid in (x.responses for x in documents):
-                assert byid is not None and isinstance(byid, dict)
-                for name, response in filter(is_schema, byid.items()):
-                    assert response.schema_
-                    n = response.schema_._get_identity(name=name)
-                    # assert byname.get(name, None) in [None, response.schema_]
-                    byname[n] = response.schema_
-
         elif isinstance(self._root, (v30.Root, v31.Root, v32.Root)):
             # Schema
             documents = cast(list[v30.Root] | list[v31.Root] | list[v32.Root], self._documents.values())
