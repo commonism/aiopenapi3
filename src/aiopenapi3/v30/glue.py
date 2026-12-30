@@ -569,8 +569,12 @@ class Request(RequestBase):
             for name, header in expected_response.headers.items():
                 data = headers.get(name, None)
                 if data:
-                    assert header.schema_ is not None
-                    rheaders[name] = header.schema_.model(header._decode(data))
+                    schema, *_ = header._codec()
+                    if header.schema_ is None:
+                        # content - the value is a application/json document
+                        rheaders[name] = schema.model(json.loads(data))
+                    else:
+                        rheaders[name] = schema.model(header._decode(data))
         return rheaders
 
     def _process__content_type(
