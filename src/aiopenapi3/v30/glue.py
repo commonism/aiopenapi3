@@ -287,7 +287,7 @@ class Request(RequestBase):
         """
 
         provided = provided or {}
-        possible = {_.name: _ for _ in self.operation.parameters + self.root.paths[self.path].parameters}
+        possible = {_.name: _ for _ in self.root.paths[self.path].parameters + self.operation.parameters}
 
         from .. import v30, v31, v32
 

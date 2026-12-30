@@ -152,7 +152,7 @@ class Request(RequestBase):
 
     def _prepare_parameters(self, provided: Optional["RequestParameters"]):
         provided = provided or {}
-        possible = {_.name: _ for _ in self.operation.parameters + self.root.paths[self.path].parameters}
+        possible = {_.name: _ for _ in self.root.paths[self.path].parameters + self.operation.parameters}
 
         parameters = {i.name: i.default for i in filter(lambda x: x.default is not None, possible.values())}
         parameters.update(provided)

@@ -285,6 +285,7 @@ def test_paths_parameter_default(httpx2_mock, with_paths_parameter_default):
     u = yarl.URL(str(request.url))
     assert u.parts[2] == "op"
     assert u.parts[3] == "path"
+    assert request.headers["Cookie"] == "debug=1"  # operation level overrides path level
 
 
 @pytest.mark.httpx2_mock(can_send_already_matched_responses=True)
