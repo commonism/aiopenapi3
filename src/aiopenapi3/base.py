@@ -302,7 +302,7 @@ class RootBase:
 
 class ReferenceBase:
     ref: str
-    _target: Union["SchemaType", "PathItemType"]
+    _target: Union["SchemaType", "ParameterType", "ReferenceType", "PathItemType", None]
 
 
 class ParameterBase:
@@ -325,7 +325,7 @@ class SchemaBase(BaseModel):
     The Base for the Schema
     """
 
-    _model_type: type["BaseModel"] = PrivateAttr(default=None)
+    _model_type: type["BaseModel"] | None = PrivateAttr(default=None)
     """
     use to store _the_ model
     """
@@ -499,7 +499,7 @@ class OperationBase:
             if isinstance(c, ParameterBase):
                 return c.in_ == "path"
             assert isinstance(c, ReferenceBase)
-            return parameter_in_path(c._target)
+            return parameter_in_path(cast(Union["ParameterType", "ReferenceType"], c._target))
 
         assert self.parameters is not None
         assert pi_.parameters is not None

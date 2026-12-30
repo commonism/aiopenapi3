@@ -33,7 +33,7 @@ class Reference(ObjectBase, ReferenceBase):
     summary: str | None = Field(default=None)
     description: str | None = Field(default=None)
 
-    _target: Union["Schema", "Parameter", "Reference", "PathItem"] = PrivateAttr(default=None)
+    _target: Union["Schema", "Parameter", "Reference", "PathItem", None] = PrivateAttr(default=None)
 
     model_config = ConfigDict(
         # """This object cannot be extended with additional properties and any properties added SHALL be ignored."""
@@ -44,7 +44,7 @@ class Reference(ObjectBase, ReferenceBase):
         if item != "_target" and not item.startswith("__pydantic_private__"):
             return getattr(self._target, item)
         else:
-            return super().__getattr__(item)
+            return super().__getattr__(item)  # type: ignore[misc]  # pydantic defines it outside TYPE_CHECKING
 
     def __setattr__(self, item, value):
         if item != "_target" and not item.startswith("__pydantic_private__"):
