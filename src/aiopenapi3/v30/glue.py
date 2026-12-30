@@ -528,7 +528,7 @@ class Request(RequestBase):
         return cast("v3xResponseType", expected_response)
 
     def _process__headers(
-        self, result: httpx2.Response, headers: dict[str, str], expected_response: "v3xResponseType"
+        self, result: httpx2.Response, headers: httpx2.Headers, expected_response: "v3xResponseType"
     ) -> "ResponseHeadersType":
         rheaders = {}
         if expected_response.headers:
@@ -586,7 +586,8 @@ class Request(RequestBase):
 
         headers = self._process__headers(result, result.headers, expected_response)
 
-        return headers, expected_media.schema_
+        # a Reference proxies attribute access to its target Schema
+        return headers, cast(Optional["SchemaType"], expected_media.schema_)
 
     def _process_sequence(self, result: httpx2.Response) -> tuple["ResponseHeadersType", "v3xMediaTypeType", str]:
         status_code = str(result.status_code)
@@ -599,7 +600,7 @@ class Request(RequestBase):
 
         return headers, expected_media, content_type
 
-    def _process_request(self, result: httpx2.Response) -> tuple["ResponseHeadersType", "ResponseDataType"]:
+    def _process_request(self, result: httpx2.Response) -> tuple["ResponseHeadersType", Optional["ResponseDataType"]]:
         rheaders = {}
         # spec enforces these are strings
         status_code = str(result.status_code)

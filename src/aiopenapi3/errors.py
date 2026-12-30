@@ -14,6 +14,7 @@ if typing.TYPE_CHECKING:
         ReferenceType,
         RequestData,
         RequestParameters,
+        ResponseHeadersType,
         SchemaType,
         ServerType,
     )
@@ -193,7 +194,7 @@ class HTTPStatusIndicatedError(HTTPError):
     """The HTTP Status is 4xx or 5xx"""
 
     status_code: int
-    headers: dict[str, str]
+    headers: "ResponseHeadersType"
     data: pydantic.BaseModel
 
     def __str__(self):
