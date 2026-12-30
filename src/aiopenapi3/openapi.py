@@ -416,15 +416,6 @@ class OpenAPI:
                                     continue
                                 if isinstance(content.schema_, (v30.Schema, v31.Schema, v32.Schema)):
                                     content.schema_._get_identity("OP", f"{path}.{m}.{r}.{c}")
-            else:
-                if isinstance(self._root, v30.Root):
-                    self._root.paths = v30.Paths(paths={}, extensions={})
-                elif isinstance(self._root, v31.Root):
-                    self._root.paths = v31.Paths(paths={}, extensions={})
-                elif isinstance(self._root, v32.Root):
-                    self._root.paths = v32.Paths(paths={}, extensions={})
-                else:
-                    raise TypeError(self._root)
         else:
             raise TypeError(self._root)
 
