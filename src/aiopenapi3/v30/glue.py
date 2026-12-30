@@ -270,6 +270,8 @@ class Request(RequestBase):
                     auths.append(auth(*value))
                 elif isinstance(value, dict):
                     auths.append(auth(**value))
+            elif ss.scheme_ == "digest":
+                auths.append(httpx2.DigestAuth(*value))
             elif ss.scheme_ == "bearer":
                 auths.append(httpx2_auth.HeaderApiKey(f"Bearer {value}", "Authorization"))
             else:
