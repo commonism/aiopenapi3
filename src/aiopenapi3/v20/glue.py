@@ -177,6 +177,8 @@ class Request(RequestBase):
             if spec.in_ == "formData":
                 if "multipart/form-data" in self.operation.consumes:
                     if spec.type == "file":
+                        # v20 adds files by name, v30 may assign a list
+                        assert isinstance(self.req.files, dict)
                         self.req.files.update(values)
                     else:
                         self.req.data.update(values)
