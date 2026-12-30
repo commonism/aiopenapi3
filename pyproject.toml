@@ -50,9 +50,9 @@ Documentation = "https://aiopenapi3.readthedocs.io/"
 Repository = "https://github.com/commonism/aiopenapi3"
 
 [project.optional-dependencies]
-#auth = [
-#    "httpx2-auth>=0.21.0",
-#]
+auth = [
+    "httpx2_auth>=2.0.0",
+]
 types =[
     "pydantic-extra-types>=2.10.1",
 ]
@@ -152,6 +152,10 @@ dev = [
     "types-jmespath",
 ]
 
+[tool.uv.sources]
+# not on PyPI yet
+httpx2_auth = { git = "https://github.com/SemanticMatter/httpx2_auth", tag = "v2.0.0" }
+
 [[tool.uv.index]]
 name = "pypi"
 url = "https://pypi.org/simple/"
@@ -166,8 +170,8 @@ publish-url = "https://test.pypi.org/legacy/"
 allow_redefinition = true
 
 [[tool.mypy.overrides]]
-# no stubs or py.typed; httpx2_auth is optional
-module = ["ijson.*", "jsonseq.*", "httpx2_auth.*"]
+# no stubs or py.typed
+module = ["ijson.*", "jsonseq.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
