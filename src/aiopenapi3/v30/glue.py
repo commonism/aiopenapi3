@@ -1,7 +1,7 @@
 import io
 import json
 import urllib.parse
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from typing import TYPE_CHECKING, Any, Optional, cast
 
 import httpx2
@@ -12,7 +12,7 @@ try:
     import httpx2_auth
     from httpx2_auth import SupportMultiAuth
 except ImportError:
-    httpx2_auth = None
+    httpx2_auth = None  # type: ignore[assignment]
 else:
     HTTPX_AUTH_METHODS = {
         name.lower(): getattr(httpx2_auth, name)
@@ -195,7 +195,9 @@ class Request(RequestBase):
             if ss.in_ == "cookie":
                 self.req.cookies[ss.name] = value
 
-    def _prepare_secschemes_extra(self, scheme: str, value: str | Sequence[str]) -> None:  # pragma: no cover
+    def _prepare_secschemes_extra(
+        self, scheme: str, value: str | Sequence[str] | Mapping[str, Any]
+    ) -> None:  # pragma: no cover
         assert (
             self.root.components
             and self.root.components.securitySchemes
@@ -203,7 +205,7 @@ class Request(RequestBase):
             and self.root.components.securitySchemes[scheme].root
         )
         ss = self.root.components.securitySchemes[scheme].root
-        auths = []
+        auths: list[httpx2.Auth] = []
 
         from .. import v30, v31, v32
 
@@ -218,7 +220,9 @@ class Request(RequestBase):
             )
             # NOTE: refresh_url is not currently supported by httpx_auth
             # REF: https://github.com/Colin-b/httpx_auth/issues/17
+            assert isinstance(value, Mapping)
             if flow := ss.flows.implicit:
+                assert flow.authorizationUrl
                 auths.append(
                     httpx2_auth.OAuth2Implicit(
                         **value,
@@ -228,6 +232,7 @@ class Request(RequestBase):
                     )
                 )
             if flow := ss.flows.password:
+                assert flow.tokenUrl
                 auths.append(
                     httpx2_auth.OAuth2ResourceOwnerPasswordCredentials(
                         **value,
@@ -237,6 +242,7 @@ class Request(RequestBase):
                     )
                 )
             if flow := ss.flows.clientCredentials:
+                assert flow.tokenUrl
                 auths.append(
                     httpx2_auth.OAuth2ClientCredentials(
                         **value,
@@ -246,6 +252,7 @@ class Request(RequestBase):
                     )
                 )
             if flow := ss.flows.authorizationCode:
+                assert flow.authorizationUrl and flow.tokenUrl
                 auths.append(
                     httpx2_auth.OAuth2AuthorizationCode(
                         **value,
