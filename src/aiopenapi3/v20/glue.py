@@ -9,6 +9,7 @@ import pydantic
 from ..errors import ContentTypeError, HeadersMissingError, HTTPStatusError, ResponseDecodingError, ResponseSchemaError
 from ..request import AsyncRequestBase, RequestBase
 from .parameter import Parameter
+from .paths import Operation
 from .root import Root
 
 try:
@@ -43,6 +44,7 @@ def in_not_body(x: Union["Parameter", "Reference"]) -> TypeGuard["Parameter"]:
 
 class Request(RequestBase):
     root: Root
+    operation: Operation
 
     @property
     def security(self):
