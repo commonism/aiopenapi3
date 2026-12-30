@@ -253,13 +253,11 @@ class FileSystemLoader(Loader):
     def load(self, plugins: Plugins, url: yarl.URL, codec: str | None = None):
         assert isinstance(url, yarl.URL)
         assert plugins
-        file = Path(url.path)
-        path = self.base / file
-        assert path.is_relative_to(self.base), f"{path} is not relative to {self.base}"
-        data: bytes
-        with path.open("rb") as f:
-            data = f.read()
-        data: str = self.decode(data, codec)
+        path = (self.base / url.path).resolve()
+        # resolved - "../" must not leave base
+        if not path.is_relative_to(self.base.resolve()):
+            raise ValueError(f"{url} is not relative to {self.base}")
+        data = self.decode(path.read_bytes(), codec)
         data = plugins.document.loaded(url=url, document=data).document
         return data
 
