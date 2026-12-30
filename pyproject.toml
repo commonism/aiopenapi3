@@ -170,6 +170,27 @@ allow_redefinition = true
 module = ["ijson.*", "jsonseq.*", "httpx2_auth.*"]
 ignore_missing_imports = true
 
+[[tool.mypy.overrides]]
+# not clean yet - drop a module from this list once mypy passes for it
+module = [
+    "aiopenapi3.base",
+    "aiopenapi3.cli",
+    "aiopenapi3.extra.cookies",
+    "aiopenapi3.loader",
+    "aiopenapi3.model",
+    "aiopenapi3.openapi",
+    "aiopenapi3.request",
+    "aiopenapi3.v20.general",
+    "aiopenapi3.v20.glue",
+    "aiopenapi3.v30.formdata",
+    "aiopenapi3.v30.general",
+    "aiopenapi3.v30.glue",
+    "aiopenapi3.v30.parameter",
+    "aiopenapi3.v31.general",
+    "aiopenapi3.v32.general",
+]
+ignore_errors = true
+
 [tool.coverage.report]
 exclude_also = [
     "if (typing\\.)?TYPE_CHECKING:"

@@ -1,0 +1,15 @@
+name: mypy
+on: [push, pull_request]
+jobs:
+  mypy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@master
+
+      - uses: astral-sh/setup-uv@v8.1.0
+        with:
+          python-version: "3.13"
+
+      - run: uv sync
+
+      - run: uv run mypy src/aiopenapi3
