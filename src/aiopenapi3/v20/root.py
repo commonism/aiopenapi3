@@ -24,7 +24,7 @@ class Root(ObjectExtended, RootBase):
     schemes: list[str] = Field(default_factory=list)
     consumes: list[str] = Field(default_factory=list)
     produces: list[str] = Field(default_factory=list)
-    paths: Paths = Field(default_factory=dict)
+    paths: Paths = Field(default_factory=lambda: Paths.model_validate({}))
     definitions: dict[str, Schema] = Field(default_factory=dict)
     parameters: dict[str, Parameter] = Field(default_factory=dict)
     responses: dict[str, Response] = Field(default_factory=dict)

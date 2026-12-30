@@ -20,6 +20,11 @@ def test_parse_from_yaml(petstore_expanded):
     spec = OpenAPI(URLBASE, petstore_expanded)
 
 
+def test_parsing_paths_missing(with_schema_array):
+    api = OpenAPI("/", with_schema_array)
+    assert api.paths.paths == {}
+
+
 def test_parsing_paths_invalid(with_parsing_paths_invalid):
     """
     Tests that broken specs fail to parse

@@ -23,7 +23,7 @@ class Root(ObjectExtended, RootBase):
     openapi: str = Field(...)
     info: Info = Field(...)
     servers: list[Server] = Field(default_factory=list)
-    paths: Paths = Field(default_factory=dict)
+    paths: Paths = Field(default_factory=lambda: Paths.model_validate({}))
     components: Components = Field(default_factory=Components)
     security: list[SecurityRequirement] = Field(default_factory=list)
     tags: list[Tag] = Field(default_factory=list)
