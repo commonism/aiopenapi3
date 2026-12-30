@@ -678,6 +678,8 @@ class OperationIndex:
                 if hasattr(pi, "additionalOperations"):  # v32 # noqa: SIM102
                     if pi.additionalOperations:
                         for method, op in pi.additionalOperations.items():
+                            if op.operationId is None:
+                                continue
                             if use_operation_tags and op.tags:
                                 for tag in op.tags:
                                     tags = []
