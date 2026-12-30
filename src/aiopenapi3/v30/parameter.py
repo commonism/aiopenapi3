@@ -405,7 +405,9 @@ def encode_parameter(
     in_: str,
     schema_: Union["SchemaType", "ReferenceType"],
 ) -> str | bytes:
-    p = Parameter(name=name, style=style, explode=explode, allowReserved=allowReserved, **{"in": in_, "schema": None})
+    p = Parameter.model_validate(
+        {"name": name, "style": style, "explode": explode, "allowReserved": allowReserved, "in": in_, "schema": None}
+    )
     # the codec handles v30/v31/v32 schemas alike
     p.schema_ = cast(Schema, schema_)
     r = p._encode(name, value)[name]
