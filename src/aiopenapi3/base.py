@@ -144,7 +144,7 @@ class RootBase:
                         if not value.mapping:
                             value.mapping = {}
 
-                            for v in (obj.oneOf or []) + (obj.anyOf or []):
+                            for v in getattr(obj, "oneOf", []) + getattr(obj, "anyOf", []):
                                 k = Path(JSONReference.split(v.ref)[1]).parts[-1]
                                 value.mapping[k] = v
 
@@ -411,7 +411,10 @@ class SchemaBase(BaseModel):
             identity = self._identity
             self._identity = f"{identity}.c{len(self._model_types)}"
             r = Model.from_schema(
-                cast("SchemaType", self), names, cast(list["DiscriminatorType"], discriminators), extra
+                cast("SchemaType", self),
+                names,
+                cast(list["DiscriminatorType"], discriminators),
+                cast(list["SchemaType"], extra),
             )
             self._model_types.append(r)
             self._identity = identity

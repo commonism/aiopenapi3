@@ -6,13 +6,14 @@ from typing import Literal
 import aiopenapi3.plugin
 
 
-class Cookies(aiopenapi3.plugin.Message, aiopenapi3.plugin.Init):
+class Cookies(aiopenapi3.plugin.Message, aiopenapi3.plugin.Init):  # type: ignore[misc]  # each base has its Context
     class _Request(urllib.request.Request):
         """
         c.f. httpx _CookieCompatRequest
         """
 
         def __init__(self, ctx: aiopenapi3.plugin.Message.Context) -> None:
+            assert ctx.headers is not None
             super().__init__(
                 url=str(ctx.request.api.url),
                 headers=dict(ctx.headers),
@@ -23,6 +24,7 @@ class Cookies(aiopenapi3.plugin.Message, aiopenapi3.plugin.Init):
         def add_unredirected_header(self, key: str, value: str) -> None:
             assert key.lower() == "cookie"
             name, _, value = value.partition("=")
+            assert self.ctx.cookies is not None
             self.ctx.cookies[name] = value
 
     class _Response:
@@ -36,6 +38,7 @@ class Cookies(aiopenapi3.plugin.Message, aiopenapi3.plugin.Init):
         def info(self) -> email.message.Message:
             info = email.message.Message()
             key = "set-cookie"
+            assert self.ctx.headers is not None
             for value in self.ctx.headers.get_list(key):
                 info[key] = value
             return info
@@ -76,10 +79,10 @@ class Cookies(aiopenapi3.plugin.Message, aiopenapi3.plugin.Init):
         response = Cookies._Response(ctx)
         request = Cookies._Request(ctx)
 
-        cookies = self.cookiejar.make_cookies(response, request)
+        cookies = self.cookiejar.make_cookies(response, request)  # type: ignore[arg-type]  # duck-typed, as in httpx2
 
         for cookie in cookies:
-            if not self.cookiejar._policy.set_ok(cookie, request):
+            if not self.cookiejar._policy.set_ok(cookie, request):  # type: ignore[attr-defined]  # as httpx2 does
                 continue  # pragma: no cover
 
             if (ss := self.schemes.get(cookie.name)) is not None:

@@ -57,6 +57,14 @@ def test_loader_jsonref(jsonref, exception):
             api = OpenAPI.loads("loader.yaml", SPECTPL.format(**values), loader=loader)
 
 
+@pytest.mark.parametrize("path", ["../../pyproject.toml", "schema-array.yaml/../../../pyproject.toml", "/etc/hostname"])
+def test_loader_filesystem_base(path):
+    loader = FileSystemLoader(Path("tests/fixtures"))
+    assert loader.load(Plugins([]), yarl.URL("schema-array.yaml"))
+    with pytest.raises(ValueError, match="is not relative to"):
+        loader.load(Plugins([]), yarl.URL(path))
+
+
 def test_loader_decode():
     with pytest.raises(ValueError, match="encoding"):
         Loader.decode(b"rvice.\r\n    \xa9 2020, 3GPP Organ", codec="utf-8")
