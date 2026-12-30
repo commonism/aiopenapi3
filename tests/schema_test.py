@@ -848,6 +848,20 @@ def test_schema_date_types(with_schema_date_types):
     assert v.model_dump_json()[1:-1] == now.strftime("%Y-%m-%dT%H:%M:%S.%fZ")
 
 
+def test_schema_date_time_local():
+    import aiopenapi3.v31
+
+    properties = {
+        "dt": {"type": "string", "format": "date-time-local"},
+        "t": {"type": "string", "format": "time-local"},
+    }
+    T = aiopenapi3.v31.Schema.model_validate({"type": "object", "properties": properties}).get_type()
+    v = T(dt="2026-08-29T15:04:22", t="15:04:22")
+    assert v.model_dump_json() == '{"dt":"2026-08-29T15:04:22","t":"15:04:22"}'
+    with pytest.raises(ValidationError, match="timezone_naive"):
+        T(dt="2026-08-29T15:04:22Z")
+
+
 def test_schema_title_name_collision(with_schema_title_name_collision):
     api = OpenAPI("/", with_schema_title_name_collision)
     C = api.components.schemas["C"].get_type()
