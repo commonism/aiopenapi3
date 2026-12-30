@@ -173,7 +173,6 @@ ignore_missing_imports = true
 [[tool.mypy.overrides]]
 # not clean yet - drop a module from this list once mypy passes for it
 module = [
-    "aiopenapi3.request",
     "aiopenapi3.v20.glue",
     "aiopenapi3.v30.formdata",
     "aiopenapi3.v30.glue",
