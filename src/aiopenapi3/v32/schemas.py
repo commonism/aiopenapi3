@@ -148,7 +148,7 @@ class Schema(ObjectExtended, SchemaBase):
     """
     contentEncoding: str | None = Field(default=None)
     contentMediaType: str | None = Field(default=None)
-    contentSchema: Union["Schema", "Reference"] = Field(default=None)
+    contentSchema: Union["Schema", "Reference"] | None = Field(default=None)
 
     """
     9.  A Vocabulary for Basic Meta-Data Annotations

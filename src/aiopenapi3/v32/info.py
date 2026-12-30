@@ -14,9 +14,9 @@ class Contact(ObjectExtended):
     .. _here: https://spec.openapis.org/oas/v3.2.0.html#contact-object
     """
 
-    email: EmailStr = Field(default=None)
-    name: str = Field(default=None)
-    url: str = Field(default=None)
+    email: EmailStr | None = Field(default=None)
+    name: str | None = Field(default=None)
+    url: str | None = Field(default=None)
 
 
 class License(ObjectExtended):
