@@ -461,6 +461,17 @@ def test_paths_parameter_format_array_items(in_, style, expected):
     assert p._encode("a", [1, 2]) == {"a": expected}
 
 
+def test_paths_parameter_cookie_array():
+    from aiopenapi3.v30.parameter import Parameter
+
+    schema = {"type": "array", "items": {"type": "string"}}
+    p = Parameter.model_validate({"name": "a", "in": "cookie", "explode": False, "schema": schema})
+    assert p._encode("a", ["x", "y"]) == {"a": "x,y"}
+    p = Parameter.model_validate({"name": "a", "in": "cookie", "schema": schema})
+    with pytest.raises(NotImplementedError, match="cookie parameter a: arrays require explode: false"):
+        p._encode("a", ["x", "y"])
+
+
 @pytest.mark.parametrize("in_", ["query", "header", "cookie", "path"])
 @pytest.mark.parametrize(
     "format_, value, expected",
