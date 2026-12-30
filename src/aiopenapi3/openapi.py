@@ -386,18 +386,6 @@ class OpenAPI:
                                 response.schema_._get_identity("OP", f"{path}.{m}.{r}")
 
         elif isinstance(self._root, (v30.Root, v31.Root, v32.Root)):
-            allschemas = [
-                x.components.schemas
-                for x in filter(has_components, self._documents.values())
-                if x.components is not None and isinstance(x.components.schemas, SchemaBase)
-            ]
-
-            for schemas in allschemas:
-                name: str
-                schema: SchemaType
-                for name, schema in filter(is_schema, schemas.items()):
-                    schema._get_identity(name=name, prefix="OP")
-
             if self.paths:
                 for path, obj in self.paths.items():
                     if obj.ref:
