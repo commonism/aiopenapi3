@@ -1,4 +1,4 @@
-from typing import Any
+from typing import Any, Self
 
 import pydantic
 from pydantic import Field, model_validator
@@ -35,7 +35,7 @@ class Root(ObjectExtended, RootBase):
     externalDocs: dict[Any, Any] = Field(default_factory=dict)
 
     @model_validator(mode="after")
-    def validate_Root(self) -> "Self":  # noqa: F821
+    def validate_Root(self) -> Self:
         assert self.paths or self.components or self.webhooks
         return self
 

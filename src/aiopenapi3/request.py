@@ -25,6 +25,7 @@ if typing.TYPE_CHECKING:
         JSON,
         AuthTypes,
         HTTPMethodType,
+        MediaTypeType,
         OperationType,
         ParameterType,
         PathItemType,
@@ -205,7 +206,7 @@ class RequestBase:
         ...
 
     @abc.abstractmethod
-    def _process_sequence(self, result: httpx2.Response) -> tuple["ResponseHeadersType", "ResponseDataType", Any]:
+    def _process_sequence(self, result: httpx2.Response) -> tuple["ResponseHeadersType", "MediaTypeType", str]:
         """
         process response headers
         lookup Model
