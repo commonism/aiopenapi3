@@ -24,8 +24,6 @@ else:
 import pydantic
 
 # import pydantic.json
-import aiopenapi3.v30.media
-
 from ..errors import ContentTypeError, HeadersMissingError, HTTPStatusError, ResponseDecodingError, ResponseSchemaError
 from ..request import AsyncRequestBase, RequestBase
 from ..v31.paths import Operation as v31Operation
@@ -77,7 +75,8 @@ class Request(RequestBase):
             and self.operation.requestBody.content is not None
             and (ex := self.operation.requestBody.content.get("application/json", None)) is not None
         ):
-            return ex.schema_
+            # a Reference proxies attribute access to its target Schema
+            return cast(Optional["SchemaType"], ex.schema_)
         return None
 
     @property
@@ -101,7 +100,7 @@ class Request(RequestBase):
         status_key = str(http_status)
         if a := self.operation.responses.get(status_key) or self.operation.responses.get(status_key[0] + "XX"):  # noqa: SIM102
             if b := a.content.get(content_type):
-                return b.schema_
+                return cast(Optional["SchemaType"], b.schema_)
         return None
 
     def _prepare_security(self) -> None:
@@ -299,7 +298,7 @@ class Request(RequestBase):
         assert isinstance(self.operation, (v30.Operation, v31.Operation, v32.Operation))
 
         if self.operation.requestBody:
-            rbq: dict[str, str] = {}  # requestBody Parameters
+            rbq: dict[str, Any] = {}  # requestBody Parameters
             ct = "multipart/form-data"
             if ct in self.operation.requestBody.content:
                 assert self.operation.requestBody.content[ct].encoding is not None
@@ -406,7 +405,7 @@ class Request(RequestBase):
             https://swagger.io/docs/specification/describing-request-body/multipart-requests/
             https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#media-type-object
             """
-            media: aiopenapi3.v30.media.MediaType = self.operation.requestBody.content[ct]
+            media: v3xMediaTypeType = self.operation.requestBody.content[ct]
             if media.schema_ and isinstance(data_, media.schema_.get_type()):
                 """data is a model"""
                 params: list[MultipartParameter] = parameters_from_multipart(data_, media, mph)
@@ -460,14 +459,14 @@ class Request(RequestBase):
 
         elif (ct := "application/x-www-form-urlencoded") in self.operation.requestBody.content:
             self.req.headers["Content-Type"] = ct
-            media: aiopenapi3.v30.media.MediaType = self.operation.requestBody.content[ct]
+            media = self.operation.requestBody.content[ct]
             assert media
             if not media.schema_ or not isinstance(data_, media.schema_.get_type()):
                 """expect the data to be a model"""
                 raise TypeError((type(data_), media.schema_))
 
-            params = parameters_from_urlencoded(data_, media)
-            content = urllib.parse.urlencode(params, doseq=True)
+            form = parameters_from_urlencoded(data_, media)
+            content = urllib.parse.urlencode(form, doseq=True)
             self.req.content = content
 
             ctx = self.api.plugins.message.sending(
@@ -525,7 +524,8 @@ class Request(RequestBase):
                 f"(expected one of {options}), no default is defined",
                 result,
             )
-        return expected_response
+        # a Reference proxies attribute access to its target Response
+        return cast("v3xResponseType", expected_response)
 
     def _process__headers(
         self, result: httpx2.Response, headers: dict[str, str], expected_response: "v3xResponseType"

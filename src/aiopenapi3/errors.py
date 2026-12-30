@@ -1,6 +1,7 @@
 import dataclasses
 import typing
-from typing import Optional
+from collections.abc import Mapping, Sequence
+from typing import Optional, Union
 
 import httpx2
 import pydantic
@@ -10,12 +11,13 @@ if typing.TYPE_CHECKING:
         ExpectedType,
         HeaderType,
         OperationType,
+        ReferenceType,
         RequestData,
         RequestParameters,
-        RequestType,
         SchemaType,
         ServerType,
     )
+    from .request import RequestBase
 
 
 class ErrorBase(Exception):
@@ -71,7 +73,7 @@ class OperationIdDuplicationError(SpecError):
     """
 
     operationid: str
-    paths: list[tuple[str, str, object, list["ServerType"] | None]]
+    paths: list[tuple[str, str, object, Sequence["ServerType"] | None]]
 
 
 class ParameterFormatError(SpecError):
@@ -87,7 +89,7 @@ class HTTPError(ErrorBase):
 @dataclasses.dataclass(repr=False)
 class RequestError(HTTPError):
     operation: Optional["OperationType"]
-    request: Optional["RequestType"]
+    request: Optional["RequestBase"]
     data: Optional["RequestData"]
     parameters: Optional["RequestParameters"]
 
@@ -178,7 +180,7 @@ class HeadersMissingError(ResponseError):
     """the response is missing required header/s"""
 
     operation: "OperationType"
-    missing: dict[str, "HeaderType"]
+    missing: Mapping[str, Union["HeaderType", "ReferenceType"]]
     response: httpx2.Response
 
     def __str__(self):
