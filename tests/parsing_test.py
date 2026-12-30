@@ -26,6 +26,19 @@ def test_parsing_version_not_a_string(field, value):
         OpenAPI("/", {field: value, "info": {"title": "", "version": ""}, "paths": {}})
 
 
+def test_parsing_v20_host_missing(with_parsing_host_missing_v20):
+    api = OpenAPI("/", with_parsing_host_missing_v20)
+    with pytest.raises(ValueError, match="no host in the description document or its url /"):
+        api.url  # noqa: B018
+    assert str(OpenAPI("https://example.org/api/", with_parsing_host_missing_v20).url) == "https://example.org/api/"
+
+
+def test_parsing_parameter_content_reference(with_parsing_paths_parameter_content_reference):
+    api = OpenAPI("/", with_parsing_paths_parameter_content_reference)
+    schema = api._.a.parameters[0].content["application/json"].schema_
+    assert schema.get_type() is api.components.schemas["Q"].get_type()
+
+
 def test_parsing_paths_missing(with_schema_array):
     api = OpenAPI("/", with_schema_array)
     assert api.paths.paths == {}

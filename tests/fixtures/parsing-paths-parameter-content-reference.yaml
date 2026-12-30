@@ -1,0 +1,27 @@
+openapi: 3.1.0
+info:
+  title: ''
+  version: 0.0.0
+
+components:
+  schemas:
+    Q:
+      type: object
+      properties:
+        a:
+          type: string
+
+paths:
+  /a:
+    get:
+      operationId: a
+      parameters:
+        - name: q
+          in: query
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Q"
+      responses:
+        "200":
+          description: ''

@@ -233,6 +233,21 @@ def with_paths_parameter_format_complex(openapi_version):
 
 
 @pytest.fixture
+def with_parsing_host_missing_v20():
+    yield _get_parsed_yaml("parsing-host-missing-v20.yaml")
+
+
+@pytest.fixture
+def with_parsing_paths_parameter_content_reference(openapi_version):
+    yield _get_parsed_yaml("parsing-paths-parameter-content-reference.yaml", openapi_version)
+
+
+@pytest.fixture
+def with_paths_parameter_reference_v20():
+    yield _get_parsed_yaml("paths-parameter-reference-v20.yaml")
+
+
+@pytest.fixture
 def with_paths_parameter_format_v20():
     """
     parameters formatting
