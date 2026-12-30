@@ -93,6 +93,10 @@ class _ParameterCodec:
         else:
             raise TypeError(f"Unsupported type {t}")
 
+        if in_ == "cookie" and type_ == "array" and explode:
+            # name=a; name=b - one cookie per name in httpx2, and most servers keep a single value
+            raise NotImplementedError(f"cookie parameter {name}: arrays require explode: false")
+
         if not isinstance(value, (BaseModel, bytes)):
             # like a JSON body - RFC 3339 date-time, ISO 8601 duration, str for uuid
             value = pydantic_core.to_jsonable_python(value)
