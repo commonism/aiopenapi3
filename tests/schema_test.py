@@ -762,6 +762,36 @@ def test_schema_allof_oneof_combined(with_schema_allof_oneof_combined):
         t.model_validate({"token": "1", "cmd": "shutdown", "data": {"delay": "invalid"}})
 
 
+def test_schema_allof_oneof_properties():
+    # allOf must apply to the oneOf subschemas when the schema has properties as well
+    api = OpenAPI(
+        "/",
+        {
+            "openapi": "3.1.0",
+            "info": {"title": "", "version": ""},
+            "paths": {},
+            "components": {
+                "schemas": {
+                    "A": {"type": "object", "properties": {"a": {"type": "integer"}}, "required": ["a"]},
+                    "X": {
+                        "type": "object",
+                        "properties": {"x": {"type": "string"}},
+                        "required": ["x"],
+                        "allOf": [{"$ref": "#/components/schemas/A"}],
+                        "oneOf": [{"type": "object", "properties": {"b": {"type": "integer"}}, "required": ["b"]}],
+                    },
+                }
+            },
+        },
+    )
+    t = api.components.schemas["X"].get_type()
+    t.model_validate({"x": "1", "a": 1, "b": 2})
+    with pytest.raises(ValidationError):
+        t.model_validate({"x": "1", "b": 2})
+    with pytest.raises(ValidationError):
+        t.model_validate({"x": "1", "a": "not-int", "b": 2})
+
+
 def test_schema_boolean(with_schema_boolean):
     v = copy.deepcopy(with_schema_boolean)
     if v["openapi"] == "3.0.3":

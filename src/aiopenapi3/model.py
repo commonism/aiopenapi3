@@ -344,7 +344,7 @@ class Model:  # (BaseModel):
                     i.get_type(
                         names=schemanames + ([cast(str, i.ref)] if isinstance(i, ReferenceBase) else []),
                         discriminators=discriminators + ([schema.discriminator] if schema.discriminator else []),
-                        extra=[schema] if schema.properties else [] + schema.allOf,
+                        extra=([schema] if schema.properties else []) + schema.allOf,
                     )
                     for i in schema.anyOf
                     if _type in Model.types(i)
@@ -362,7 +362,7 @@ class Model:  # (BaseModel):
                     i.get_type(
                         names=schemanames + ([cast(str, i.ref)] if isinstance(i, ReferenceBase) else []),
                         discriminators=discriminators + ([schema.discriminator] if schema.discriminator else []),
-                        extra=[schema] if schema.properties else [] + schema.allOf,
+                        extra=([schema] if schema.properties else []) + schema.allOf,
                     )
                     for i in schema.oneOf
                     if _type in Model.types(i)
