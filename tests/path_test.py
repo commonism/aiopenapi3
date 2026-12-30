@@ -288,6 +288,32 @@ def test_paths_parameter_default(httpx2_mock, with_paths_parameter_default):
 
 
 @pytest.mark.httpx2_mock(can_send_already_matched_responses=True)
+def test_paths_parameter_path_escaped(httpx2_mock, with_paths_parameter_default):
+    httpx2_mock.add_response(headers={"Content-Type": "application/json"}, json="default")
+    api = OpenAPI(URLBASE, with_paths_parameter_default, session_factory=httpx2.Client)
+    for path, raw in [("..", "%2E%2E"), ("../../admin", "..%2F..%2Fadmin"), ("a/b?c#d %", "a%2Fb%3Fc%23d%20%25")]:
+        api._.default(parameters={"path": path})
+        assert httpx2_mock.get_requests()[-1].url.raw_path == f"/api/{raw}/path".encode()
+
+
+@pytest.mark.parametrize(
+    "style, explode, schema, value, expected",
+    [
+        ("matrix", False, {"type": "string"}, "x;role=admin", ";id=x%3Brole%3Dadmin"),
+        ("simple", False, {"type": "array", "items": {"type": "string"}}, ["a,b", "c"], "a%2Cb,c"),
+        ("simple", True, {"type": "object", "properties": {"k": {"type": "string"}}}, {"k": "v,w=x"}, "k=v%2Cw%3Dx"),
+    ],
+)
+def test_paths_parameter_path_escaped_delimiters(style, explode, schema, value, expected):
+    from aiopenapi3.v30.parameter import Parameter
+
+    p = Parameter.model_validate(
+        {"name": "id", "in": "path", "required": True, "style": style, "explode": explode, "schema": schema}
+    )
+    assert p._encode("id", value) == {"id": expected}
+
+
+@pytest.mark.httpx2_mock(can_send_already_matched_responses=True)
 def test_paths_parameter_format(httpx2_mock, with_paths_parameter_format):
     httpx2_mock.add_response(headers={"Content-Type": "application/json"}, json="test")
     api = OpenAPI(URLBASE, with_paths_parameter_format, session_factory=httpx2.Client)
@@ -325,7 +351,9 @@ def test_paths_parameter_format(httpx2_mock, with_paths_parameter_format):
     #    r = api._.LabelPath(parameters=parameters)
     r = api.createRequest("LabelPath")
     r._prepare(None, parameters)
-    assert r.req.url == "/label/query/.blue/.blue.black.brown/.R.100.G.200.B.150/./.false/.100/.3.3245460039402305e+23"
+    assert (
+        r.req.url == "/label/query/.blue/.blue.black.brown/.R.100.G.200.B.150/%2E/.false/.100/.3.3245460039402305e+23"
+    )
     v = r.request(parameters=parameters)
     request = httpx2_mock.get_requests()[-1]
     u = yarl.URL(str(request.url))

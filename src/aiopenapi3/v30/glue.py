@@ -349,7 +349,7 @@ class Request(RequestBase):
             elif spec.in_ == "cookie":
                 self.req.cookies.update(values)
 
-        self.req.url = self.req.url.format(**path_parameters)
+        self.req.url = self.req.url.format(**self._encode_path_params(path_parameters))
         return mph
 
     def _prepare_body(self, data_: Optional["RequestData"], mph: dict[str, str]) -> None:

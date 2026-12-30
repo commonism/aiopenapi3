@@ -198,7 +198,7 @@ class Request(RequestBase):
             if spec.in_ == "header":
                 self.req.headers.update(values)
 
-        self.req.url = self.req.url.format(**path_parameters)
+        self.req.url = self.req.url.format(**self._encode_path_params(path_parameters))
 
     def _prepare_body(self, data: Optional["RequestData"]):
         try:

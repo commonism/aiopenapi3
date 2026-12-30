@@ -44,7 +44,7 @@ class _ParameterCodec:
         elif self.in_ == "querystring":
             style = "querystring"
             explode = None
-            return next(iter(self.content.values())).schema_, style, explode
+            return next(iter(self.content.values())).schema_, style, explode, self.in_
         else:
             raise ParameterFormatError(self)
 
@@ -52,10 +52,10 @@ class _ParameterCodec:
         if isinstance(schema, ReferenceBase):
             schema = schema._target
 
-        return schema, style, explode
+        return schema, style, explode, self.in_
 
     def _encode(self, name: str, value):
-        schema, style, explode = self._codec()
+        schema, style, explode, in_ = self._codec()
         value = schema.model(value)
         if isinstance(value, BaseModel):
             type_ = "object"
@@ -72,6 +72,15 @@ class _ParameterCodec:
             type_ = TYPES_SCHEMA_MAP[t]
         else:
             raise TypeError(f"Unsupported type {t}")
+
+        if in_ == "path":
+            if type_ == "string":
+                value = self._encode_path_param(value)
+            elif type_ == "array":
+                value = [self._encode_path_param(v) for v in value]
+            elif type_ == "object":
+                values = value if isinstance(value, dict) else value.model_dump(exclude_unset=True)
+                value = {self._encode_path_param(k): self._encode_path_param(v) for k, v in values.items()}
 
         return self._encode_value(name, type_, value, schema, explode, style)
 
@@ -283,7 +292,7 @@ class _ParameterCodec:
         return values
 
     def _decode(self, value):
-        schema, style, explode = self._codec()
+        schema, style, explode, _ = self._codec()
         if style == "simple":
             return self._decode_simple(value, schema, explode)
         else:
@@ -371,4 +380,4 @@ class Header(ParameterBase, _ParameterCodec):
 
     def _codec(self):
         schema = self.schema_ or self.content.get("application/json").schema_
-        return schema, "simple", False
+        return schema, "simple", False, None

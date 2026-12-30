@@ -57,4 +57,4 @@ class Header(ParameterBase, _ParameterCodec):
 
     def _codec(self):
         schema = self.schema_ or self.content.get("application/json").schema_
-        return schema, "simple", False
+        return schema, "simple", False, None

@@ -31,6 +31,12 @@ class _ParameterCodec:
             raise ParameterFormatError(self)
 
     def _encode(self, name, value):
+        if self.in_ == "path":
+            if self.type == "array":
+                value = [self._encode_path_param(v) for v in value]
+            else:
+                value = self._encode_path_param(value)
+
         if self.type == "array":
             value = self._encode__collection(value)
         elif self.in_ == "formData" and self.type == "file":
