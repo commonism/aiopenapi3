@@ -8,6 +8,7 @@ from collections.abc import Mapping, MutableMapping
 from typing import Any, Union, cast
 
 import more_itertools
+import pydantic_core
 from pydantic import BaseModel, Field, model_validator
 
 from ..base import ObjectExtended, ReferenceBase
@@ -92,13 +93,17 @@ class _ParameterCodec:
         else:
             raise TypeError(f"Unsupported type {t}")
 
+        if not isinstance(value, (BaseModel, bytes)):
+            # like a JSON body - RFC 3339 date-time, ISO 8601 duration, str for uuid
+            value = pydantic_core.to_jsonable_python(value)
+
         if in_ == "path":
             if type_ == "string":
                 value = ParameterBase_._encode_path_param(value)
             elif type_ == "array":
                 value = [ParameterBase_._encode_path_param(v) for v in value]
             elif type_ == "object":
-                values = value if isinstance(value, dict) else value.model_dump(exclude_unset=True)
+                values = value if isinstance(value, dict) else value.model_dump(mode="json", exclude_unset=True)
                 value = {
                     ParameterBase_._encode_path_param(k): ParameterBase_._encode_path_param(v)
                     for k, v in values.items()
@@ -136,7 +141,7 @@ class _ParameterCodec:
                 # ;color=blue;color=black;color=brown
                 value = "".join([f";{name}={v}" for v in value])
         elif type_ == "object":
-            values = value if isinstance(value, dict) else value.model_dump(exclude_unset=True)
+            values = value if isinstance(value, dict) else value.model_dump(mode="json", exclude_unset=True)
             value = ",".join([f"{k},{v}" for k, v in values.items()])
             if explode is False:
                 # ;color=R,100,G,200,B,150
@@ -167,7 +172,7 @@ class _ParameterCodec:
             # .blue.black.brown
             value = "." + ".".join(value)
         elif type_ == "object":
-            values = value if isinstance(value, dict) else value.model_dump(exclude_unset=True)
+            values = value if isinstance(value, dict) else value.model_dump(mode="json", exclude_unset=True)
             if explode:
                 # .R=100.G=200.B=150
                 value = ".".join([f"{k}={v}" for k, v in values.items()])
@@ -210,7 +215,7 @@ class _ParameterCodec:
                 pass
             return {name: value}
         elif type_ == "object":
-            values = value if isinstance(value, dict) else value.model_dump(exclude_unset=True)
+            values = value if isinstance(value, dict) else value.model_dump(mode="json", exclude_unset=True)
 
             if explode is False:
                 # color=R,100,G,200,B,150
@@ -245,7 +250,7 @@ class _ParameterCodec:
             value = ",".join(map(str, value))
             return {name: value}
         elif type_ == "object":
-            values = value if isinstance(value, dict) else value.model_dump(exclude_unset=True)
+            values = value if isinstance(value, dict) else value.model_dump(mode="json", exclude_unset=True)
             if explode is False:
                 # R,100,G,200,B,150
                 value = ",".join([f"{k},{v}" for k, v in values.items()])
@@ -281,7 +286,7 @@ class _ParameterCodec:
         if type_ == "array":
             value = sep.join(map(str, value))
         elif type_ == "object":
-            values = value if isinstance(value, dict) else value.model_dump(exclude_unset=True)
+            values = value if isinstance(value, dict) else value.model_dump(mode="json", exclude_unset=True)
             value = sep.join([f"{k}{sep}{v}" for k, v in values.items()])
         else:
             raise ValueError(type_)
@@ -296,7 +301,7 @@ class _ParameterCodec:
         if not value:
             return {}
 
-        values = value if isinstance(value, dict) else value.model_dump()
+        values = value if isinstance(value, dict) else value.model_dump(mode="json")
         # color[R]=100&color[G]=200&color[B]=150
 
         def _flatten_dict(data, key_):

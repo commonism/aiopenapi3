@@ -4,8 +4,10 @@ This file tests that paths are parsed and populated correctly
 
 import base64
 import copy
+import datetime
 import pathlib
 import re
+import urllib.parse
 import uuid
 
 import httpx2
@@ -457,6 +459,32 @@ def test_paths_parameter_format_array_items(in_, style, expected):
         {"name": "a", "in": in_, "required": True, "style": style, "explode": False, "schema": schema}
     )
     assert p._encode("a", [1, 2]) == {"a": expected}
+
+
+@pytest.mark.parametrize("in_", ["query", "header", "cookie", "path"])
+@pytest.mark.parametrize(
+    "format_, value, expected",
+    [
+        ("date-time", datetime.datetime(2026, 12, 30, 12, tzinfo=datetime.UTC), "2026-12-30T12:00:00Z"),
+        ("date", datetime.date(2026, 12, 30), "2026-12-30"),
+        ("duration", datetime.timedelta(hours=1, minutes=30), "PT1H30M"),
+        ("uuid", uuid.UUID(int=1), "00000000-0000-0000-0000-000000000001"),
+    ],
+)
+def test_paths_parameter_format_string(in_, format_, value, expected):
+    from aiopenapi3.v30.parameter import Parameter
+
+    p = Parameter.model_validate(
+        {"name": "a", "in": in_, "required": True, "schema": {"type": "string", "format": format_}}
+    )
+    if in_ == "path":
+        expected = urllib.parse.quote(expected, safe="")
+    assert p._encode("a", value) == {"a": expected}
+
+    # members of objects too
+    schema = {"type": "object", "properties": {"v": {"type": "string", "format": format_}}}
+    p = Parameter.model_validate({"name": "a", "in": in_, "required": True, "explode": False, "schema": schema})
+    assert p._encode("a", {"v": value}) == {"a": f"v,{expected}"}
 
 
 def test_paths_response_header(httpx2_mock, with_paths_response_header):

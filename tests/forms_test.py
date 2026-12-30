@@ -53,7 +53,8 @@ class DateTimeForm(FlaskForm):
 
     time = TimeField(format="%H:%M:%S.%f", validators=[DataRequired()])
     date = DateField(validators=[DataRequired()])
-    datetimelocal = DateTimeLocalField(format="%Y-%m-%d %H:%M:%S.%f", validators=[DataRequired()])
+    datetime = DateTimeLocalField(format="%Y-%m-%dT%H:%M:%S.%f%z", validators=[DataRequired()])
+    datetimelocal = DateTimeLocalField(format="%Y-%m-%dT%H:%M:%S.%f", validators=[DataRequired()])
 
 
 class NumbersForm(FlaskForm):
@@ -339,7 +340,7 @@ async def test_DateTime(server, client, form_type):
     dtl = datetime.datetime(*t)
     dt = dtl.astimezone(datetime.UTC)
 
-    data = cls(time=dt.time(), date=dt.date(), datetimelocal=dtl)
+    data = cls(time=dt.time(), date=dt.date(), datetime=dt, datetimelocal=dtl)
 
     r = await client._.datetime(data=data)
     assert r == "ok"
