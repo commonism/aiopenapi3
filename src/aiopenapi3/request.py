@@ -68,7 +68,9 @@ class RequestBase:
         result: httpx2.Response
 
     class Sequencer:
-        def __init__(self, headers: "ResponseHeadersType", stream: Iterator["JSON"], model: pydantic.BaseModel) -> None:
+        def __init__(
+            self, headers: "ResponseHeadersType", stream: Iterator["JSON"], model: type[pydantic.BaseModel]
+        ) -> None:
             self.headers: ResponseHeadersType = headers
             self.stream: Iterator[JSON] = stream
             self.model = model
@@ -378,7 +380,7 @@ class RequestBase:
                         if not data_.endswith(("\r\r", "\n\n", "\r\n\r\n")):
                             continue
 
-                        v = {}
+                        v: dict[str, JSON] = {}
                         for l in data_.splitlines(keepends=False):
                             if l == "":
                                 continue
@@ -454,7 +456,7 @@ class AsyncRequestBase(RequestBase):
 
     class Sequencer:
         def __init__(
-            self, headers: "ResponseHeadersType", stream: AsyncIterator["JSON"], model: pydantic.BaseModel
+            self, headers: "ResponseHeadersType", stream: AsyncIterator["JSON"], model: type[pydantic.BaseModel]
         ) -> None:
             self.headers: ResponseHeadersType = headers
             self.stream: AsyncIterator[JSON] = stream
@@ -582,7 +584,7 @@ class AsyncRequestBase(RequestBase):
                         if not data_.endswith(("\r\r", "\n\n", "\r\n\r\n")):
                             continue
 
-                        v = {}
+                        v: dict[str, JSON] = {}
                         for l in data_.splitlines(keepends=False):
                             if l == "":
                                 continue
@@ -651,7 +653,7 @@ class OperationIndex:
 
     class Iter:
         def __init__(self, api: "OpenAPI", use_operation_tags: bool):
-            self.operations = []
+            self.operations: list[str] = []
             self.r: Iterator[int]
             pi: PathItemType
             for pi in api.paths.values():
