@@ -109,9 +109,9 @@ class Message(Plugin):
         """available :func:`~aiopenapi3.plugin.Message.sending` """
         received: bytes | None = None
         """available :func:`~aiopenapi3.plugin.Message.received` """
-        headers: "httpx2.Headers" = None
+        headers: "httpx2.Headers | None" = None
         """available :func:`~aiopenapi3.plugin.Message.sending` :func:`~aiopenapi3.plugin.Message.received` """
-        cookies: dict[str, str] = None
+        cookies: dict[str, str] | None = None
         """available :func:`~aiopenapi3.plugin.Message.sending` """
         status_code: str | None = None
         """available :func:`~aiopenapi3.plugin.Message.received` """

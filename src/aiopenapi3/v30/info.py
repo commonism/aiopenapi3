@@ -10,9 +10,9 @@ class Contact(ObjectExtended):
     .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#contact-object
     """
 
-    email: str = Field(default=None)
-    name: str = Field(default=None)
-    url: str = Field(default=None)
+    email: str | None = Field(default=None)
+    name: str | None = Field(default=None)
+    url: str | None = Field(default=None)
 
 
 class License(ObjectExtended):

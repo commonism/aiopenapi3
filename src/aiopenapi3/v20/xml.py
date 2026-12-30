@@ -10,8 +10,8 @@ class XML(ObjectExtended):
     https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#xml-object
     """
 
-    name: str = Field(default=None)
-    namespace: str = Field(default=None)
-    prefix: str = Field(default=None)
+    name: str | None = Field(default=None)
+    namespace: str | None = Field(default=None)
+    prefix: str | None = Field(default=None)
     attribute: bool = Field(default=False)
     wrapped: bool = Field(default=False)
