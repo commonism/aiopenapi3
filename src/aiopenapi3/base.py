@@ -7,9 +7,9 @@ import uuid
 import warnings
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, ForwardRef, TypeGuard, Union, cast
+from typing import Any, ForwardRef, Literal, TypeGuard, Union, cast
 
-from pydantic import AnyUrl, BaseModel, ConfigDict, Field, PrivateAttr, RootModel, TypeAdapter, model_validator
+from pydantic import AnyUrl, BaseModel, ConfigDict, Field, PrivateAttr, RootModel, model_validator
 
 from .errors import OperationParameterValidationError, ReferenceResolutionError
 from .json import JSONPointer, JSONReference
@@ -417,13 +417,41 @@ class SchemaBase(BaseModel):
             self._identity = identity
             return r
 
+    @typing.overload
+    def get_type(
+        self,
+        names: list[str] | None = None,
+        discriminators: Sequence[DiscriminatorBase] | None = None,
+        extra: list["SchemaBase"] | None = None,
+        fwdref: Literal[False] = False,
+    ) -> type[BaseModel]: ...
+
+    @typing.overload
+    def get_type(
+        self,
+        names: list[str] | None = None,
+        discriminators: Sequence[DiscriminatorBase] | None = None,
+        extra: list["SchemaBase"] | None = None,
+        *,
+        fwdref: Literal[True],
+    ) -> ForwardRef: ...
+
+    @typing.overload
     def get_type(
         self,
         names: list[str] | None = None,
         discriminators: Sequence[DiscriminatorBase] | None = None,
         extra: list["SchemaBase"] | None = None,
         fwdref: bool = False,
-    ) -> type[BaseModel] | type[TypeAdapter] | ForwardRef:
+    ) -> type[BaseModel] | ForwardRef: ...
+
+    def get_type(
+        self,
+        names: list[str] | None = None,
+        discriminators: Sequence[DiscriminatorBase] | None = None,
+        extra: list["SchemaBase"] | None = None,
+        fwdref: bool = False,
+    ) -> type[BaseModel] | ForwardRef:
         if fwdref:
             if "module" in ForwardRef.__init__.__code__.co_varnames:
                 # FIXME Python < 3.9 compat
