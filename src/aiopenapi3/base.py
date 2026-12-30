@@ -17,7 +17,7 @@ from .json import JSONPointer, JSONReference
 if typing.TYPE_CHECKING:
     from aiopenapi3 import OpenAPI
 
-    from ._types import JSON, DiscriminatorType, ParameterType, PathItemType, ReferenceType, SchemaType
+    from ._types import DiscriminatorType, ParameterType, PathItemType, ReferenceType, SchemaType
 
 HTTP_METHODS = frozenset(["get", "delete", "head", "post", "put", "patch", "trace", "query"])
 
@@ -468,7 +468,7 @@ class SchemaBase(BaseModel):
         else:
             return self.set_type(names, discriminators, extra)
 
-    def model(self, data: "JSON") -> BaseModel | list[BaseModel]:
+    def model(self, data: Any) -> Any:
         """
         Generates a model representing this schema from the given data.
 
