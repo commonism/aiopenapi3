@@ -75,12 +75,15 @@ class _ParameterCodec:
 
         if in_ == "path":
             if type_ == "string":
-                value = self._encode_path_param(value)
+                value = ParameterBase_._encode_path_param(value)
             elif type_ == "array":
-                value = [self._encode_path_param(v) for v in value]
+                value = [ParameterBase_._encode_path_param(v) for v in value]
             elif type_ == "object":
                 values = value if isinstance(value, dict) else value.model_dump(exclude_unset=True)
-                value = {self._encode_path_param(k): self._encode_path_param(v) for k, v in values.items()}
+                value = {
+                    ParameterBase_._encode_path_param(k): ParameterBase_._encode_path_param(v)
+                    for k, v in values.items()
+                }
 
         return self._encode_value(name, type_, value, schema, explode, style)
 
