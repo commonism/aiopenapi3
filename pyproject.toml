@@ -175,7 +175,6 @@ ignore_missing_imports = true
 module = [
     "aiopenapi3.v20.glue",
     "aiopenapi3.v30.glue",
-    "aiopenapi3.v30.parameter",
 ]
 ignore_errors = true
 
