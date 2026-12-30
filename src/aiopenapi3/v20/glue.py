@@ -70,11 +70,7 @@ class Request(RequestBase):
     def args(self, content_type: str = "application/json"):
         op = self.operation
         parameters = op.parameters + self.root.paths[self.path].parameters
-        if op.requestBody and op.requestBody.content and (media := op.requestBody.content[content_type]):
-            schema = media.schema_
-        else:
-            schema = None
-        return {"parameters": parameters, "data": schema}
+        return {"parameters": parameters, "data": self.data}
 
     def return_value(self, http_status: int = 200, content_type: str = "application/json") -> Optional["Schema"]:
         try:
