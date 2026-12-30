@@ -234,6 +234,13 @@ class RequestBase:
             raise ValueError(f"{content_type} requires an OpenAPI 3.2 Media Type Object with itemSchema")
         return media.itemSchema
 
+    @staticmethod
+    def _sequence_array_items(media: "MediaTypeType") -> "SchemaType":
+        if (schema := media.schema_) is None or (items := schema.items) is None or isinstance(items, list):
+            raise ValueError("application/json requires an array schema with items")
+        # a Reference proxies attribute access to its target Schema
+        return cast("SchemaType", items)
+
     def _build_req(self, session: httpx2.Client | httpx2.AsyncClient) -> httpx2.Request:
         url: yarl.URL = self.api.url
 
@@ -386,7 +393,7 @@ class RequestBase:
             """
             this will iter arrays for OpenAPI 3.x
             """
-            schema_ = expected_media.schema_.items
+            schema_ = self._sequence_array_items(expected_media)
             import ijson
 
             class ReadEventStream:
@@ -591,7 +598,7 @@ class AsyncRequestBase(RequestBase):
             this will iter arrays for OpenAPI 3.x
             """
 
-            schema_ = expected_media.schema_.items
+            schema_ = self._sequence_array_items(expected_media)
             import ijson
 
             class ReadEventStream:

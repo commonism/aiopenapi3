@@ -121,3 +121,23 @@ async def test_array(server, client):
     async with req.sequence() as sequence:
         async for obj in sequence:
             print(obj)
+
+
+@pytest.mark.parametrize("schema", [{"type": "object"}, None])
+def test_json_requires_array(httpx2_mock, schema):
+    import httpx2
+
+    content = {"application/json": {"schema": schema} if schema else {}}
+    spec = {
+        "openapi": "3.1.0",
+        "info": {"title": "", "version": ""},
+        "servers": [{"url": "https://example.org/"}],
+        "paths": {"/a": {"get": {"operationId": "a", "responses": {"200": {"description": "", "content": content}}}}},
+    }
+    httpx2_mock.add_response(headers={"Content-Type": "application/json"}, json=[{"x": 1}])
+    api = aiopenapi3.OpenAPI("https://example.org/", spec, session_factory=httpx2.Client)
+    with (
+        pytest.raises(ValueError, match="application/json requires an array schema with items"),
+        api.createRequest("a").sequence(),
+    ):
+        pass
