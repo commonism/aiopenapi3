@@ -5,7 +5,7 @@ import json
 import typing
 import uuid
 from collections.abc import MutableMapping
-from typing import Any, Union
+from typing import Any, Union, cast
 
 import more_itertools
 from pydantic import BaseModel, Field, model_validator
@@ -19,7 +19,7 @@ from .general import Reference
 from .schemas import Schema
 
 if typing.TYPE_CHECKING:
-    from .._types import v3xSchemaType
+    from .._types import ReferenceType, SchemaType, v3xSchemaType
     from .paths import MediaType
 
 
@@ -363,10 +363,11 @@ def encode_parameter(
     explode: bool | None,
     allowReserved: bool | None,
     in_: str,
-    schema_: Schema,
+    schema_: Union["SchemaType", "ReferenceType"],
 ) -> str | bytes:
     p = Parameter(name=name, style=style, explode=explode, allowReserved=allowReserved, **{"in": in_, "schema": None})
-    p.schema_ = schema_
+    # the codec handles v30/v31/v32 schemas alike
+    p.schema_ = cast(Schema, schema_)
     r = p._encode(name, value)[name]
     if isinstance(r, (int, float, decimal.Decimal, datetime.datetime, datetime.date, datetime.time, uuid.UUID)):
         r = str(r)

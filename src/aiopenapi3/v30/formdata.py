@@ -3,14 +3,14 @@ import collections
 import quopri
 from email.message import Message
 from email.mime import multipart, nonmultipart
-from typing import TYPE_CHECKING, NamedTuple
+from typing import TYPE_CHECKING, NamedTuple, Union, cast
 
 from .parameter import encode_parameter
 
 if TYPE_CHECKING:
     from pydantic import BaseModel
 
-    from .._types import MediaTypeType, SchemaType
+    from .._types import MediaTypeType, ReferenceType, SchemaType
 
 
 class MIMEFormdata(nonmultipart.MIMENonMultipart):
@@ -34,21 +34,24 @@ class MultipartParameter(NamedTuple):
     content_type: str
     value: str | bytes
     headers: dict[str, str]
-    schema: "SchemaType"
+    schema: Union["SchemaType", "ReferenceType"]
 
 
 def parameters_from_multipart(
     data: "BaseModel", media: "MediaTypeType", mph: dict[str, str]
 ) -> list[MultipartParameter]:
     params: list[MultipartParameter] = []
+    assert media.schema_ is not None
     for k in data.model_fields_set:
         v = getattr(data, k)
         ct = "text/plain"
 
+        p: SchemaType | ReferenceType | None
         if (p := media.schema_.properties.get(k, None)) is not None:
             """OpenAPI 3.0 - Special Considerations for multipart Content"""
             if p.type == "array":
-                p = p.items
+                # a single items Schema, the field is repeated for each value
+                p = cast("SchemaType", p.items)
             if p.type == "string" and (
                 p.format in ("binary", "base64") or getattr(p, "contentEncoding", None) is not None
             ):
@@ -74,17 +77,18 @@ def parameters_from_multipart(
         it is only used to lookup the codec (style,explode) which is provided anyway
         """
         if isinstance(v, list):
+            items = cast("SchemaType", m.items)
             for i in v:
-                r = encode_parameter(k, i, style, explode, allowReserved, "query", m.items)
-                params.append(MultipartParameter(k, ct, r, headers, m.items))
+                r = encode_parameter(k, i, style, explode, allowReserved, "query", items)
+                params.append(MultipartParameter(k, ct, r, headers, items))
         else:
             r = encode_parameter(k, v, style, explode, allowReserved, "query", m)
             params.append(MultipartParameter(k, ct, r, headers, m))
     return params
 
 
-def parameters_from_urlencoded(data: "BaseModel", media: "MediaTypeType") -> dict[str, list[str]]:
-    params: dict[str, list[str]] = collections.defaultdict(list)
+def parameters_from_urlencoded(data: "BaseModel", media: "MediaTypeType") -> dict[str, list[str | bytes]]:
+    params: dict[str, list[str | bytes]] = collections.defaultdict(list)
     k: str
     for k in data.model_fields_set:
         v = getattr(data, k)
@@ -103,8 +107,9 @@ def parameters_from_urlencoded(data: "BaseModel", media: "MediaTypeType") -> dic
         assert media.schema_ is not None and media.schema_.properties is not None
         m = media.schema_.properties[k]
         if isinstance(v, list):
+            items = cast("SchemaType", m.items)
             for i in v:
-                r = encode_parameter(k, i, style, explode, allowReserved, "query", m.items)
+                r = encode_parameter(k, i, style, explode, allowReserved, "query", items)
                 params[k].append(r)
         else:
             r = encode_parameter(k, v, style, explode, allowReserved, "query", m)
@@ -208,7 +213,9 @@ def decode_content_type(value: str) -> ContentType:
     """
     m = Message()
     m.add_header("content-type", value)
-    ct, *params = m.get_params()
+    p = m.get_params()
+    assert p is not None
+    ct, *params = p
 
     type_, _, subtype = ct[0].partition("/")
     return ContentType(type_, subtype, params)
