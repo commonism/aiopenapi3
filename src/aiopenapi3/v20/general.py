@@ -31,7 +31,7 @@ class Reference(ObjectBase, ReferenceBase):
 
     ref: str = Field(alias="$ref")
 
-    _target: Union["Schema", "Parameter", "Reference"] = PrivateAttr(default=None)
+    _target: Union["Schema", "Parameter", "Reference", None] = PrivateAttr(default=None)
 
     model_config = ConfigDict(extra="ignore")
 
@@ -39,7 +39,7 @@ class Reference(ObjectBase, ReferenceBase):
         if item != "_target" and not item.startswith("__pydantic_private__"):
             return getattr(self._target, item)
         else:
-            return super().__getattr__(item)
+            return super().__getattr__(item)  # type: ignore[misc]  # pydantic defines it outside TYPE_CHECKING
 
     def __setattr__(self, item, value):
         if item != "_target" and not item.startswith("__pydantic_private__"):
