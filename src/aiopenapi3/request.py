@@ -180,6 +180,10 @@ class RequestBase:
         """
         return {"cert": self.req.cert, "auth": self.req.auth, "headers": {"user-agent": f"aiopenapi3/{__version__}"}}
 
+    def _new_session(self) -> httpx2.Client:
+        # OpenAPI._init_session_factory pairs Request with a httpx2.Client factory
+        return cast(httpx2.Client, self.api._session_factory(**self._session_factory_default_args))
+
     def _send(
         self, session: httpx2.Client, data: Optional["RequestData"], parameters: Optional["RequestParameters"]
     ) -> httpx2.Response:
@@ -273,7 +277,7 @@ class RequestBase:
         """
         self.vars = RequestBase.Vars(parameters, data, context)
         self._prepare(data, parameters)
-        with closing(self.api._session_factory(**self._session_factory_default_args)) as session:
+        with closing(self._new_session()) as session:
             result = self._send(session, data, parameters)
 
             if (cl := int(result.headers.get("Content-Length", 0))) > (m := self.api._max_response_content_length):
@@ -310,7 +314,7 @@ class RequestBase:
 
         self.vars = RequestBase.Vars(parameters, data, context)
         self._prepare(data, parameters)
-        session = self.api._session_factory(**self._session_factory_default_args)
+        session = self._new_session()
         result = self._send(session, data, parameters)
         headers, schema_ = self._process_stream(result)
         return RequestBase.StreamResponse(headers, schema_, session, result)
@@ -324,7 +328,7 @@ class RequestBase:
     ) -> Generator["RequestBase.Sequencer", None, None]:
         self.vars = RequestBase.Vars(parameters, data, context)
         self._prepare(data, parameters)
-        session: httpx2.Client = self.api._session_factory(**self._session_factory_default_args)
+        session = self._new_session()
         result = self._send(session, data, parameters)
         headers, expected_media, content_type = self._process_sequence(result)
 
@@ -467,9 +471,13 @@ class AsyncRequestBase(RequestBase):
             return headers, data
         return data
 
-    async def _send(
+    def _new_session(self) -> httpx2.AsyncClient:  # type: ignore[override]
+        # OpenAPI._init_session_factory pairs AsyncRequest with a httpx2.AsyncClient factory
+        return cast(httpx2.AsyncClient, self.api._session_factory(**self._session_factory_default_args))
+
+    async def _send(  # type: ignore[override]
         self, session: httpx2.AsyncClient, data: Optional["RequestData"], parameters: Optional["RequestParameters"]
-    ) -> httpx2.Response:  # type: ignore[override]
+    ) -> httpx2.Response:
         req = self._build_req(session)
         try:
             result = await session.send(req, stream=True)
@@ -485,7 +493,7 @@ class AsyncRequestBase(RequestBase):
     ) -> "RequestBase.Response":
         self.vars = RequestBase.Vars(parameters, data, context)
         self._prepare(data, parameters)
-        async with aclosing(self.api._session_factory(**self._session_factory_default_args)) as session:
+        async with aclosing(self._new_session()) as session:
             result = await self._send(session, data, parameters)
 
             if (cl := int(result.headers.get("Content-Length", 0))) > (m := self.api._max_response_content_length):
@@ -506,7 +514,7 @@ class AsyncRequestBase(RequestBase):
     ) -> "AsyncRequestBase.StreamResponse":
         self.vars = RequestBase.Vars(parameters, data, context)
         self._prepare(data, parameters)
-        session = self.api._session_factory(**self._session_factory_default_args)
+        session = self._new_session()
         result = await self._send(session, data, parameters)
         headers, schema_ = self._process_stream(result)
         return AsyncRequestBase.StreamResponse(headers, schema_, session, result)
@@ -520,7 +528,7 @@ class AsyncRequestBase(RequestBase):
     ) -> AsyncGenerator["AsyncRequestBase.Sequencer", None]:
         self.vars = RequestBase.Vars(parameters, data, context)
         self._prepare(data, parameters)
-        session = self.api._session_factory(**self._session_factory_default_args)
+        session = self._new_session()
         result = await self._send(session, data, parameters)
         headers, expected_media, content_type = self._process_sequence(result)
 
