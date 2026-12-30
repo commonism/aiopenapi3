@@ -241,3 +241,19 @@ def test_MediaType_itemSchema_required(httpx2_mock, version, mediatype):
         api.createRequest("jsonl").sequence(),
     ):
         pass
+
+
+def test_additionalOperations_without_operationId():
+    spec = {
+        "openapi": "3.2.0",
+        "info": {"title": "", "version": ""},
+        "servers": [{"url": "https://example.org/"}],
+        "paths": {
+            "/a": {
+                "get": {"operationId": "getA", "responses": {"200": {"description": ""}}},
+                "additionalOperations": {"COPY": {"responses": {"200": {"description": ""}}}},
+            }
+        },
+    }
+    api = OpenAPI("https://example.org/", spec)
+    assert list(api._) == ["getA"]
