@@ -15,7 +15,7 @@ from .root import Root
 try:
     import httpx2_auth
 except ImportError:
-    httpx2_auth = None
+    httpx2_auth = None  # type: ignore[assignment]
 
 if typing.TYPE_CHECKING:
     from .._types import (
