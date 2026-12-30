@@ -35,6 +35,11 @@ paths:
         default: "default"
     get:
       operationId: path
+      parameters:
+        - in: path
+          name: default
+          type: string
+          default: "op"
       responses:
         "200":
           description: OK

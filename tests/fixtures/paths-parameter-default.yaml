@@ -30,6 +30,12 @@ paths:
 
     get:
       parameters:
+        - in: cookie
+          name: debug
+          schema:
+            type: string
+            enum: ["0", "1"]
+            default: "1"
         - in: path
           name: op
           style: simple
