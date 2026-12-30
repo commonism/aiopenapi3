@@ -20,6 +20,12 @@ def test_parse_from_yaml(petstore_expanded):
     spec = OpenAPI(URLBASE, petstore_expanded)
 
 
+@pytest.mark.parametrize("field, value", [("openapi", 3.1), ("swagger", 2.0)])
+def test_parsing_version_not_a_string(field, value):
+    with pytest.raises(ValueError, match=f"{field} field must be a string, got {value}"):
+        OpenAPI("/", {field: value, "info": {"title": "", "version": ""}, "paths": {}})
+
+
 def test_parsing_paths_missing(with_schema_array):
     api = OpenAPI("/", with_schema_array)
     assert api.paths.paths == {}
