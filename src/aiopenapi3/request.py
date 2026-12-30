@@ -89,7 +89,7 @@ class RequestBase:
         result: httpx2.Response
 
     class Vars(NamedTuple):
-        parameters: dict[str, str] | None
+        parameters: Optional["RequestParameters"]
         data: Any | None
         context: Any | None
         """
@@ -203,7 +203,7 @@ class RequestBase:
         ...
 
     @abc.abstractmethod
-    def _process_request(self, result: httpx2.Response) -> tuple["ResponseHeadersType", "ResponseDataType"]:
+    def _process_request(self, result: httpx2.Response) -> tuple["ResponseHeadersType", Optional["ResponseDataType"]]:
         """
         process response headers
         lookup Model
@@ -253,7 +253,7 @@ class RequestBase:
         )
         return req
 
-    def _raise_on_http_status(self, status_code: int, headers: dict[str, str], data: pydantic.BaseModel | bytes):
+    def _raise_on_http_status(self, status_code: int, headers: "ResponseHeadersType", data: pydantic.BaseModel | bytes):
         for exc, (start, end) in self.api.raise_on_http_status:
             if start <= status_code <= end:
                 raise exc(status_code, headers, data)
@@ -465,7 +465,7 @@ class AsyncRequestBase(RequestBase):
 
     async def __call__(  # type: ignore[override]
         self, *args, return_headers: bool = False, context: Any = None, **kwargs
-    ) -> Union["JSON", tuple[dict[str, str], "JSON"]]:
+    ) -> Union["JSON", tuple["ResponseHeadersType", "JSON"]]:
         headers, data, _result = await self.request(*args, context=context, **kwargs)  # type: ignore [misc]
         if return_headers:
             return headers, data

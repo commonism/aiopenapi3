@@ -254,7 +254,7 @@ class Request(RequestBase):
         return cast("v20ResponseType", expected_response)
 
     def _process__headers(
-        self, result: httpx2.Response, headers: dict[str, str], expected_response: "v20ResponseType"
+        self, result: httpx2.Response, headers: httpx2.Headers, expected_response: "v20ResponseType"
     ) -> "ResponseHeadersType":
         rheaders = {}
         if expected_response.headers:
