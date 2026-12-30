@@ -78,7 +78,7 @@ paths:
               properties:
                 time:
                   type: string
-                  format: time
+                  format: time-local
                 date:
                   type: string
                   format: date
@@ -87,7 +87,7 @@ paths:
                   format: date-time
                 datetimelocal:
                   type: string
-                  format: date-time
+                  format: date-time-local
 
   /numbers:
     post:
