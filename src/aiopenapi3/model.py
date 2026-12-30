@@ -47,9 +47,11 @@ def generate_type_format_to_class():
         if spec["type"] not in frozenset(["string", "number"]):
             continue
         type_format_to_class[spec["type"]][spec.get("format", None)] = cls
-    from pydantic import Base64Str, NaiveDatetime
+    from pydantic import AwareDatetime, Base64Str, NaiveDatetime
 
     type_format_to_class["string"]["byte"] = Base64Str
+    # RFC 3339 date-time requires an offset
+    type_format_to_class["string"]["date-time"] = AwareDatetime
     # https://spec.openapis.org/registry/format/ - RFC 3339 without the offset
     type_format_to_class["string"]["date-time-local"] = NaiveDatetime
     type_format_to_class["string"]["time-local"] = datetime.time

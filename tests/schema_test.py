@@ -862,6 +862,15 @@ def test_schema_date_time_local():
         T(dt="2026-08-29T15:04:22Z")
 
 
+def test_schema_date_time_offset():
+    import aiopenapi3.v31
+
+    T = aiopenapi3.v31.Schema.model_validate({"type": "string", "format": "date-time"}).get_type()
+    assert T.model_validate("2026-08-29T15:04:22+01:00").model_dump_json() == '"2026-08-29T15:04:22+01:00"'
+    with pytest.raises(ValidationError, match="timezone_aware"):
+        T.model_validate("2026-08-29T15:04:22")
+
+
 def test_schema_title_name_collision(with_schema_title_name_collision):
     api = OpenAPI("/", with_schema_title_name_collision)
     C = api.components.schemas["C"].get_type()
