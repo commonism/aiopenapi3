@@ -626,12 +626,13 @@ class OperationIndex:
             self._operations: dict[str, tuple[str, str, OperationType, Sequence[ServerType] | None]] = {}
             self._tags: dict[str, OperationIndex.OperationTag] = {}
 
-        def __getattr__(self, item) -> RequestBase:
+        def __getattr__(self, item: str) -> "RequestType":
             if item in self._operations:
                 (method, path, op, servers) = self._operations[item]
                 return self._oi._api._createRequest(self._oi._api, method, path, op, servers)
             else:
-                return self._tags[item]
+                # a nested tag - typed as the common case, a Request
+                return cast("RequestType", self._tags[item])
 
     class Iter:
         def __init__(self, api: "OpenAPI", use_operation_tags: bool):
@@ -767,7 +768,8 @@ class OperationIndex:
         :return:
         """
         if self._use_operation_tags and item in self._tags:
-            return self._tags[item]
+            # a tag - typed as the common case, a Request
+            return cast("RequestType", self._tags[item])
         elif item in self._operations:
             (method, path, op, servers) = self._operations[item]
             return self._api._createRequest(self._api, method, path, op, servers)
