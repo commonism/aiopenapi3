@@ -195,6 +195,8 @@ class OpenAPI:
     def _parse_obj(cls, document: "JSON") -> "RootType":
         document = cast(dict[str, Any], document)
         if (version := document.get("openapi", None)) is not None:
+            if not isinstance(version, str):
+                raise ValueError(f"openapi field must be a string, got {version!r}")
             v = list(map(int, version.split(".")))
             if v[0] == 3:
                 if v[1] == 0:
@@ -209,6 +211,8 @@ class OpenAPI:
                 raise ValueError(f"openapi major version {version} not supported")
 
         if (version := document.get("swagger", None)) is not None:
+            if not isinstance(version, str):
+                raise ValueError(f"swagger field must be a string, got {version!r}")
             v = list(map(int, version.split(".")))
             if v[0] == 2 and v[1] == 0:
                 return v20.Root.model_validate(document)
