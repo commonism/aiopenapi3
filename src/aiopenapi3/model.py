@@ -81,7 +81,7 @@ class ConfiguredRootModel(RootModel):
     model_config = ConfigDict(regex_engine="python-re")
 
 
-def is_basemodel(m) -> bool:
+def is_basemodel(m: Any) -> TypeGuard[type[pydantic.BaseModel]]:
     return bool(inspect.isclass(m) and issubclass(m, pydantic.BaseModel))
 
 
