@@ -215,6 +215,11 @@ class RequestBase:
     @abc.abstractmethod
     def _prepare(self, data: Optional["RequestData"], parameters: Optional["RequestParameters"]) -> None: ...
 
+    @staticmethod
+    def _encode_path_params(params: dict[str, Any]) -> dict[str, str]:
+        # values are quoted by the parameter codecs, a dot segment would still be removed
+        return {k: "%2E" * len(v) if v in (".", "..") else v for k, v in params.items()}
+
     def _build_req(self, session: httpx2.Client | httpx2.AsyncClient) -> httpx2.Request:
         url: yarl.URL = self.api.url
 
@@ -224,7 +229,7 @@ class RequestBase:
 
         req = session.build_request(
             self.method,
-            str(url / self.req.url[1:]),
+            str(url.with_path(url.raw_path.rstrip("/") + self.req.url, encoded=True)),
             headers=self.req.headers,
             cookies=self.req.cookies,
             params=self.req.params,

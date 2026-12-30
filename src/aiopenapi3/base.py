@@ -2,6 +2,7 @@ import builtins
 import keyword
 import re
 import typing
+import urllib.parse
 import uuid
 import warnings
 from collections.abc import Sequence
@@ -305,7 +306,10 @@ class ReferenceBase:
 
 
 class ParameterBase:
-    pass
+    @staticmethod
+    def _encode_path_param(value: Any) -> str:
+        # RFC 6570 - everything but unreserved, style delimiters are added after quoting
+        return urllib.parse.quote(str(value), safe="")
 
 
 class DiscriminatorBase:

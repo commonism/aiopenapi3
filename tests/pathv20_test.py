@@ -164,6 +164,9 @@ def test_paths_parameter_format_v20(httpx2_mock, with_paths_parameter_format_v20
     assert u.parts[4] == "blue|black|brown"
     assert u.parts[5] == "default"
 
+    api._.path(parameters={"string": "../x", "array": ["a|b", "c/d"]})
+    assert httpx2_mock.get_requests()[-1].url.raw_path.endswith(b"/path/..%2Fx/a%7Cb|c%2Fd/default")
+
     r = api._.query(parameters=parameters)
     request = httpx2_mock.get_requests()[-1]
     u = yarl.URL(str(request.url))
