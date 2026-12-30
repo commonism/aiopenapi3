@@ -8,6 +8,7 @@ from typing import Annotated, Any, ClassVar, Literal, Optional, TypeGuard, TypeV
 
 import pydantic
 from pydantic import BaseModel, ConfigDict, Field, RootModel, create_model
+from pydantic.root_model import RootModelRootType
 
 from . import me
 from .base import ReferenceBase, SchemaBase
@@ -77,7 +78,7 @@ import operator
 import pydantic_core
 
 
-class ConfiguredRootModel(RootModel):
+class ConfiguredRootModel(RootModel[RootModelRootType]):
     model_config = ConfigDict(regex_engine="python-re")
 
 
@@ -107,7 +108,8 @@ class _ClassInfo:
 
     @property
     def fields(self) -> dict[str, Any]:
-        f = [("__namespace__", c := {})]
+        c: dict[str, Any] = {}
+        f: list[tuple[str, Any]] = [("__namespace__", c)]
         for k, v in self.properties.items():
             if v.annotation:
                 f.append((k, (v.annotation, v.default)))
@@ -117,7 +119,7 @@ class _ClassInfo:
                 c[k] = v.default
         return dict(f)
 
-    def createFields(self, schema: "SchemaType", overwrite=False):
+    def createFields(self, schema: Union["SchemaType", "ReferenceType"], overwrite=False):
         if schema.type == "array":
             return
 
@@ -146,7 +148,7 @@ class _ClassInfo:
 
     def createAnnotations(
         self,
-        schema: "SchemaType",
+        schema: Union["SchemaType", "ReferenceType"],
         discriminators: list["DiscriminatorType"],
         shmanm: list[str],
         fwdref=False,
@@ -164,7 +166,13 @@ class _ClassInfo:
         return
 
     def _createAnnotations(
-        self, schema: "SchemaType", _type: str, discriminators, shmanm, fwdref=False, overwrite=False
+        self,
+        schema: Union["SchemaType", "ReferenceType"],
+        _type: str,
+        discriminators,
+        shmanm,
+        fwdref=False,
+        overwrite=False,
     ):
         if _type == "array":
             v = Model.createAnnotation(schema)
@@ -226,7 +234,7 @@ class _ClassInfo:
             m = self.root
         else:
             if self.type_ == "object":
-                m = create_model(
+                m = create_model(  # type: ignore[call-overload]  # field definitions built at runtime
                     self.name,
                     __module__=me.__name__,
                     __config__=self.config,
@@ -243,12 +251,21 @@ class _ClassInfo:
         type_name = schema._get_identity("L8")
 
         if len(r) > 1:
-            ru = Annotated[Union[tuple(r)], Field(default=getattr(schema, "default", None))]
-            m: type[RootModel] = create_model(type_name, __base__=(ConfiguredRootModel[ru],), __module__=me.__name__)
+            # the Union is built at runtime
+            ru = Annotated[Union[tuple(r)], Field(default=getattr(schema, "default", None))]  # type: ignore[valid-type]
+            m: type[BaseModel] = create_model(
+                type_name,
+                __base__=(ConfiguredRootModel[ru],),  # type: ignore[valid-type]
+                __module__=me.__name__,
+            )
         elif len(r) == 1:
-            m: type[BaseModel] = cast(type[BaseModel], r[0])
+            m = cast(type[BaseModel], r[0])
             if not is_basemodel(m):
-                m = create_model(type_name, __base__=(ConfiguredRootModel[m],), __module__=me.__name__)
+                m = create_model(
+                    type_name,
+                    __base__=(ConfiguredRootModel[m],),  # type: ignore[valid-type]
+                    __module__=me.__name__,
+                )
         else:  # == 0
             assert len(r), r
         return m
@@ -257,12 +274,12 @@ class _ClassInfo:
 _T = TypeVar("_T")
 
 
-def _follow(r: "ReferenceType", t: type[_T]) -> TypeGuard[_T]:
+def _follow(r: "ReferenceType", t: type[_T]) -> _T:
     assert isinstance(r, ReferenceBase)
     if isinstance(r._target, t):
         return r._target
     assert r._target
-    return _follow(r._target, t)
+    return _follow(cast("ReferenceType", r._target), t)
 
 
 class Model:  # (BaseModel):
@@ -287,7 +304,7 @@ class Model:  # (BaseModel):
         types: list[str] = list(Model.types(schema))
         multi: bool = len(types) > 1
         for _type in types:
-            args = {} if multi else None
+            args: dict[str, Any] | None = {} if multi else None
             """
             for schema with multiple types, the default value needs to be attached to the RootModel
             providing empty args creates a FieldInfo without a default value for the subtypes
@@ -344,7 +361,7 @@ class Model:  # (BaseModel):
                     i.get_type(
                         names=schemanames + ([cast(str, i.ref)] if isinstance(i, ReferenceBase) else []),
                         discriminators=discriminators + ([schema.discriminator] if schema.discriminator else []),
-                        extra=([schema] if schema.properties else []) + schema.allOf,
+                        extra=[*([schema] if schema.properties else []), *schema.allOf],
                     )
                     for i in schema.anyOf
                     if _type in Model.types(i)
@@ -362,7 +379,7 @@ class Model:  # (BaseModel):
                     i.get_type(
                         names=schemanames + ([cast(str, i.ref)] if isinstance(i, ReferenceBase) else []),
                         discriminators=discriminators + ([schema.discriminator] if schema.discriminator else []),
-                        extra=([schema] if schema.properties else []) + schema.allOf,
+                        extra=[*([schema] if schema.properties else []), *schema.allOf],
                     )
                     for i in schema.oneOf
                     if _type in Model.types(i)
@@ -482,7 +499,7 @@ class Model:  # (BaseModel):
         """
 
         arbitrary_types_allowed_ = False
-        extra_ = "allow"
+        extra_: Literal["allow", "ignore", "forbid"] = "allow"
 
         if Model.booleanFalse(schema.additionalProperties):
             extra_ = "forbid"
@@ -519,7 +536,7 @@ class Model:  # (BaseModel):
             Required, can be None: Optional[str]
             Not required, can be None, is … by default: f4: Optional[str] = …
             """
-            r: list[type] = []
+            r: list[Any] = []
             rr: type
             if (v := getattr(schema, "const", None)) is not None:
                 """
@@ -567,7 +584,7 @@ class Model:  # (BaseModel):
                         )
 
                         if isinstance(schema.items, list):
-                            v = tuple[tuple(Model.createAnnotation(i, fwdref=True) for i in schema.items)]
+                            v = tuple[tuple(Model.createAnnotation(i, fwdref=True) for i in schema.items)]  # type: ignore[misc]
                         elif schema.items:
                             if isinstance(schema.items, ReferenceBase) and schema.items._target == schema:
                                 """
@@ -597,13 +614,13 @@ class Model:  # (BaseModel):
             if nullable is True:
                 rr = Optional[rr]  # noqa: UP045 #type: ignore[assignment]
         elif isinstance(schema, ReferenceBase):
-            rr = Model.createAnnotation(schema._target, fwdref=True)
+            rr = Model.createAnnotation(cast("SchemaType", schema._target), fwdref=True)
         else:
             raise TypeError(type(schema))
         return rr
 
     @staticmethod
-    def types(schema: "SchemaType") -> typing.Generator[str, None, None]:
+    def types(schema: Union["SchemaType", "ReferenceType"]) -> typing.Generator[str, None, None]:
         nullable = getattr(schema, "nullable", False)
         if isinstance(schema.type, str):
             yield schema.type
@@ -665,23 +682,23 @@ class Model:  # (BaseModel):
             yield from values
 
     @staticmethod
-    def is_type(schema: "SchemaType", type_) -> bool:
+    def is_type(schema: Union["SchemaType", "ReferenceType"], type_) -> bool:
         return isinstance(schema.type, str) and schema.type == type_ or Model.or_type(schema, type_, l=None)
 
     @staticmethod
-    def or_type(schema: "SchemaType", type_: str, l: int | None = 2) -> bool:
+    def or_type(schema: Union["SchemaType", "ReferenceType"], type_: str, l: int | None = 2) -> bool:
         return isinstance((t := schema.type), list) and (l is None or len(t) == l) and type_ in t
 
     @staticmethod
-    def is_nullable(schema: "SchemaType") -> bool:
+    def is_nullable(schema: Union["SchemaType", "ReferenceType"]) -> bool:
         return Model.or_type(schema, "null", l=None) or getattr(schema, "nullable", False) is True
 
     @staticmethod
-    def is_type_any(schema: "SchemaType"):
+    def is_type_any(schema: Union["SchemaType", "ReferenceType"]):
         return schema.type is None
 
     @staticmethod
-    def booleanTrue(schema: Optional["SchemaType"]) -> bool:
+    def booleanTrue(schema: Union["SchemaType", "ReferenceType"] | None) -> bool:
         """
         ACCEPT all?
         :param schema:
@@ -696,7 +713,7 @@ class Model:  # (BaseModel):
             raise ValueError(schema)
 
     @staticmethod
-    def booleanFalse(schema: Optional["SchemaType"]) -> bool:
+    def booleanFalse(schema: Union["SchemaType", "ReferenceType"] | None) -> bool:
         """
         REJECT all?
         :param schema:
@@ -707,12 +724,12 @@ class Model:  # (BaseModel):
             return False
         elif isinstance(schema, (SchemaBase, ReferenceBase)):
             """match {'not':{}}"""
-            return (v := getattr(schema, "not_", False)) and Model.booleanTrue(v)
+            return (v := getattr(schema, "not_", None)) is not None and Model.booleanTrue(v)
         else:
             raise ValueError(schema)
 
     @staticmethod
-    def createField(schema: "SchemaType", _type=None, args=None) -> Field:
+    def createField(schema: Union["SchemaType", "ReferenceType"], _type=None, args=None) -> Any:
         if args is None:
             args = {"default": getattr(schema, "default", None)}
 
