@@ -277,7 +277,6 @@ class _ParameterCodec:
         return values
 
     def _encode__querystring(self, name: str, type_: str, value, schema: "v3xSchemaType", explode: bool):
-        print(name, type_, value, schema, explode)
         values = {}
         ct = next(iter(self.content.keys()))
         media = self.content[ct]
