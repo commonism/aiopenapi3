@@ -43,7 +43,6 @@ if TYPE_CHECKING:
     from .._types import (
         ParameterType,
         RequestData,
-        RequestFileParameter,
         RequestParameters,
         ResponseDataType,
         ResponseHeadersType,
@@ -387,13 +386,12 @@ class Request(RequestBase):
             data = self.api.plugins.message.marshalled(
                 request=self, operationId=self.operation.operationId, marshalled=data
             ).marshalled
-            data: str = json.dumps(data)
-            data: bytes = data.encode()  # type: ignore[union-attr]
+            content = json.dumps(data).encode()
             self.req.headers["Content-Type"] = "application/json"
             ctx = self.api.plugins.message.sending(
                 request=self,
                 operationId=self.operation.operationId,
-                sending=data,
+                sending=content,
                 headers=self.req.headers,
                 cookies=self.req.cookies,
             )
@@ -482,7 +480,6 @@ class Request(RequestBase):
 
         elif (ct := "application/octet-stream") in self.operation.requestBody.content:
             self.req.headers["Content-Type"] = ct
-            value: RequestFileParameter
             if isinstance(data_, tuple) and len(data_) >= 2:
                 # (name, file-like-object, …)
                 self.req.content = data_[1]
