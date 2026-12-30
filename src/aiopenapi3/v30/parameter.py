@@ -4,7 +4,7 @@ import enum
 import json
 import typing
 import uuid
-from collections.abc import MutableMapping
+from collections.abc import Mapping, MutableMapping
 from typing import Any, Union, cast
 
 import more_itertools
@@ -19,12 +19,24 @@ from .general import Reference
 from .schemas import Schema
 
 if typing.TYPE_CHECKING:
-    from .._types import ReferenceType, SchemaType, v3xSchemaType
+    from .._types import MediaTypeType, ReferenceType, SchemaType, v3xSchemaType
     from .paths import MediaType
 
 
 class _ParameterCodec:
-    def _codec(self):
+    if typing.TYPE_CHECKING:
+        # provided by the Parameter/Header classes this is mixed into
+        in_: str
+        style: str | None
+        explode: bool | None
+
+        @property
+        def schema_(self) -> v3xSchemaType | ReferenceType | None: ...
+
+        @property
+        def content(self) -> Mapping[str, MediaTypeType] | None: ...
+
+    def _codec(self) -> tuple["v3xSchemaType", str, bool, str | None]:
         if self.in_ == "path":
             style = self.style or "simple"
             assert style in frozenset(["matrix", "label", "simple"])
@@ -43,18 +55,25 @@ class _ParameterCodec:
             explode = self.explode if self.explode is not None else (style == "form")
         elif self.in_ == "querystring":
             style = "querystring"
-            explode = None
-            return next(iter(self.content.values())).schema_, style, explode, self.in_
+            explode = False
+            assert self.content is not None
+            # a Reference proxies attribute access to its target Schema
+            return cast("v3xSchemaType", next(iter(self.content.values())).schema_), style, explode, self.in_
         else:
             raise ParameterFormatError(self)
 
-        schema = self.schema_ or self.content.get("application/json").schema_
+        # a Parameter has either schema or content
+        if (schema := self.schema_) is None:
+            assert self.content is not None
+            media = self.content.get("application/json")
+            assert media is not None
+            schema = media.schema_
         if isinstance(schema, ReferenceBase):
             schema = schema._target
 
-        return schema, style, explode, self.in_
+        return cast("v3xSchemaType", schema), style, explode, self.in_
 
-    def _encode(self, name: str, value):
+    def _encode(self, name: str, value: Any) -> dict[str, Any]:
         schema, style, explode, in_ = self._codec()
         value = schema.model(value)
         if isinstance(value, BaseModel):
@@ -87,11 +106,15 @@ class _ParameterCodec:
 
         return self._encode_value(name, type_, value, schema, explode, style)
 
-    def _encode_value(self, name: str, type_: str, value, schema: "v3xSchemaType", explode: bool, style: str):
+    def _encode_value(
+        self, name: str, type_: str, value: Any, schema: "v3xSchemaType", explode: bool, style: str
+    ) -> dict[str, Any]:
         f = getattr(self, f"_encode__{style}")
         return f(name, type_, value, schema, explode)
 
-    def _encode__matrix(self, name: str, type_: str, value, schema: "v3xSchemaType", explode: bool):
+    def _encode__matrix(
+        self, name: str, type_: str, value: Any, schema: "v3xSchemaType", explode: bool
+    ) -> dict[str, Any]:
         """
         3.2.7.  Path-Style Parameter Expansion: {;var}
 
@@ -123,7 +146,9 @@ class _ParameterCodec:
                 value = f";{value}"
         return {name: value}
 
-    def _encode__label(self, name: str, type_: str, value, schema: "v3xSchemaType", explode: bool):
+    def _encode__label(
+        self, name: str, type_: str, value: Any, schema: "v3xSchemaType", explode: bool
+    ) -> dict[str, Any]:
         """
         3.2.5.  Label Expansion with Dot-Prefix: {.var}
 
@@ -154,7 +179,9 @@ class _ParameterCodec:
             raise ValueError(type_)
         return {name: value}
 
-    def _encode__form(self, name: str, type_: str, value, schema: "v3xSchemaType", explode: bool):
+    def _encode__form(
+        self, name: str, type_: str, value: Any, schema: "v3xSchemaType", explode: bool
+    ) -> dict[str, Any]:
         """
         https://spec.openapis.org/oas/v3.1.0#style-examples
 
@@ -195,7 +222,9 @@ class _ParameterCodec:
         else:
             raise ValueError(type_)
 
-    def _encode__simple(self, name: str, type_: str, value, schema: "v3xSchemaType", explode: bool):
+    def _encode__simple(
+        self, name: str, type_: str, value: Any, schema: "v3xSchemaType", explode: bool
+    ) -> dict[str, Any]:
         """
         3.2.2.  Simple String Expansion: {var}
 
@@ -227,17 +256,23 @@ class _ParameterCodec:
         else:
             raise ValueError(type_)
 
-    def _encode__spaceDelimited(self, name: str, type_: str, value, schema: "v3xSchemaType", explode: bool):
+    def _encode__spaceDelimited(
+        self, name: str, type_: str, value: Any, schema: "v3xSchemaType", explode: bool
+    ) -> dict[str, Any]:
         # blue%20black%20brown
         # R%20100%20G%20200%20B%20150
         return self._encode__Delimited(" ", name, type_, value, schema, explode)
 
-    def _encode__pipeDelimited(self, name: str, type_: str, value, schema: "v3xSchemaType", explode: bool):
+    def _encode__pipeDelimited(
+        self, name: str, type_: str, value: Any, schema: "v3xSchemaType", explode: bool
+    ) -> dict[str, Any]:
         # blue|black|brown
         # R|100|G|200|B|150
         return self._encode__Delimited("|", name, type_, value, schema, explode)
 
-    def _encode__Delimited(self, sep: str, name: str, type_: str, value, schema: "v3xSchemaType", explode: bool):
+    def _encode__Delimited(
+        self, sep: str, name: str, type_: str, value: Any, schema: "v3xSchemaType", explode: bool
+    ) -> dict[str, Any]:
         assert explode is False
 
         if value is None:
@@ -253,7 +288,9 @@ class _ParameterCodec:
 
         return {name: value}
 
-    def _encode__deepObject(self, name: str, type_: str, value, schema: "v3xSchemaType", explode: bool):
+    def _encode__deepObject(
+        self, name: str, type_: str, value: Any, schema: "v3xSchemaType", explode: bool
+    ) -> dict[str, Any]:
         assert type_ == "object" and explode is True
 
         if not value:
@@ -276,8 +313,11 @@ class _ParameterCodec:
         values = {**flatten_dict(values, name)}
         return values
 
-    def _encode__querystring(self, name: str, type_: str, value, schema: "v3xSchemaType", explode: bool):
-        values = {}
+    def _encode__querystring(
+        self, name: str, type_: str, value: Any, schema: "v3xSchemaType", explode: bool
+    ) -> dict[str, Any]:
+        values: dict[str, Any] = {}
+        assert self.content is not None
         ct = next(iter(self.content.keys()))
         media = self.content[ct]
         if ct == "application/x-www-form-urlencoded":
@@ -293,14 +333,14 @@ class _ParameterCodec:
                 values[str(value)] = ""
         return values
 
-    def _decode(self, value):
+    def _decode(self, value: str) -> str | list[str] | dict[str, str]:
         schema, style, explode, _ = self._codec()
         if style == "simple":
             return self._decode_simple(value, schema, explode)
         else:
             raise ValueError(f"style {style} can not be decoded")
 
-    def _decode_simple(self, value, schema: "v3xSchemaType", explode: bool):
+    def _decode_simple(self, value: str, schema: "v3xSchemaType", explode: bool) -> str | list[str] | dict[str, str]:
         if schema.type == "array":
             return value.split(",")
         elif schema.type == "object":
@@ -381,6 +421,12 @@ class Header(ParameterBase, _ParameterCodec):
     .. _HeaderObject: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#header-object
     """
 
-    def _codec(self):
-        schema = self.schema_ or self.content.get("application/json").schema_
-        return schema, "simple", False, None
+    def _codec(self) -> tuple["v3xSchemaType", str, bool, str | None]:
+        # a Header has either schema or content
+        if (schema := self.schema_) is None:
+            assert self.content is not None
+            media = self.content.get("application/json")
+            assert media is not None
+            schema = media.schema_
+        # a Reference proxies attribute access to its target Schema
+        return cast("v3xSchemaType", schema), "simple", False, None

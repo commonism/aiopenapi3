@@ -1,6 +1,6 @@
 import enum
 import typing
-from typing import Any, Union
+from typing import Any, Union, cast
 
 from pydantic import Field
 
@@ -12,6 +12,7 @@ from .general import Reference
 from .schemas import Schema
 
 if typing.TYPE_CHECKING:
+    from .._types import v3xSchemaType
     from .paths import MediaType
 
 
@@ -69,6 +70,12 @@ class Header(ParameterBase, _ParameterCodec):
     allowEmptyValue: None = None
     allowReserved: None = None
 
-    def _codec(self):
-        schema = self.schema_ or self.content.get("application/json").schema_
-        return schema, "simple", False, None
+    def _codec(self) -> tuple["v3xSchemaType", str, bool, str | None]:
+        # a Header has either schema or content
+        if (schema := self.schema_) is None:
+            assert self.content is not None
+            media = self.content.get("application/json")
+            assert media is not None
+            schema = media.schema_
+        # a Reference proxies attribute access to its target Schema
+        return cast("v3xSchemaType", schema), "simple", False, None
