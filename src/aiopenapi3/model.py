@@ -5,7 +5,7 @@ import inspect
 import logging
 import re
 import typing
-from typing import Annotated, Any, ClassVar, Literal, Optional, TypeGuard, TypeVar, Union, cast
+from typing import Annotated, Any, ClassVar, Literal, Optional, TypeGuard, Union, cast
 
 import pydantic
 from pydantic import BaseModel, ConfigDict, Field, RootModel, create_model
@@ -275,17 +275,6 @@ class _ClassInfo:
         else:  # == 0
             assert len(r), r
         return m
-
-
-_T = TypeVar("_T")
-
-
-def _follow(r: "ReferenceType", t: type[_T]) -> _T:
-    assert isinstance(r, ReferenceBase)
-    if isinstance(r._target, t):
-        return r._target
-    assert r._target
-    return _follow(cast("ReferenceType", r._target), t)
 
 
 class Model:  # (BaseModel):
