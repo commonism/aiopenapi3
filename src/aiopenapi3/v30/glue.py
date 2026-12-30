@@ -205,10 +205,17 @@ class Request(RequestBase):
         ss = self.root.components.securitySchemes[scheme].root
         auths = []
 
-        from .. import v30, v31
+        from .. import v30, v31, v32
 
         if ss.type == "oauth2":
-            assert isinstance(ss, (v30.security._SecuritySchemes.oauth2, v31.security._SecuritySchemes.oauth2))
+            assert isinstance(
+                ss,
+                (
+                    v30.security._SecuritySchemes.oauth2,
+                    v31.security._SecuritySchemes.oauth2,
+                    v32.security._SecuritySchemes.oauth2,
+                ),
+            )
             # NOTE: refresh_url is not currently supported by httpx_auth
             # REF: https://github.com/Colin-b/httpx_auth/issues/17
             if flow := ss.flows.implicit:
@@ -250,7 +257,14 @@ class Request(RequestBase):
                 )
 
         if ss.type == "http":
-            assert isinstance(ss, (v30.security._SecuritySchemes.http, v31.security._SecuritySchemes.http))
+            assert isinstance(
+                ss,
+                (
+                    v30.security._SecuritySchemes.http,
+                    v31.security._SecuritySchemes.http,
+                    v32.security._SecuritySchemes.http,
+                ),
+            )
             if auth := HTTPX_AUTH_METHODS.get(ss.scheme_, None):
                 if isinstance(value, tuple):
                     auths.append(auth(*value))
@@ -267,7 +281,14 @@ class Request(RequestBase):
         value = cast(str, value)
 
         if ss.type == "apiKey":
-            assert isinstance(ss, (v30.security._SecuritySchemes.apiKey, v31.security._SecuritySchemes.apiKey))
+            assert isinstance(
+                ss,
+                (
+                    v30.security._SecuritySchemes.apiKey,
+                    v31.security._SecuritySchemes.apiKey,
+                    v32.security._SecuritySchemes.apiKey,
+                ),
+            )
             if auth := HTTPX_AUTH_METHODS.get((ss.in_ + ss.type).lower(), None):
                 auths.append(auth(value, ss.name))
 
