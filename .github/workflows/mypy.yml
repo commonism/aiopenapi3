@@ -10,6 +10,6 @@ jobs:
         with:
           python-version: "3.13"
 
-      - run: uv sync
+      - run: uv sync --all-extras
 
       - run: uv run mypy src/aiopenapi3
