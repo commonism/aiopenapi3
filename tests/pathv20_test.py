@@ -13,6 +13,13 @@ from aiopenapi3 import OpenAPI
 URLBASE = "/"
 
 
+def test_paths_v20_args(with_paths_security_v20):
+    api = OpenAPI(URLBASE, with_paths_security_v20, session_factory=httpx2.Client)
+    args = api._.createUser.args()
+    assert args["data"] is api._.createUser.data is not None
+    assert [p.name for p in args["parameters"]] == [p.name for p in api._.createUser.operation.parameters]
+
+
 def test_paths_security_v20_parse(with_paths_security_v20):
     api = OpenAPI(URLBASE, with_paths_security_v20)
 
