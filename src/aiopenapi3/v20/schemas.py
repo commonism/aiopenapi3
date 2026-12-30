@@ -40,7 +40,7 @@ class Schema(ObjectExtended, SchemaBase):
     items: list[Union["Schema", Reference]] | Union["Schema", Reference] | None = Field(default=None)
     allOf: list[Union["Schema", Reference]] = Field(default_factory=list)
     properties: dict[str, Union["Schema", Reference]] = Field(default_factory=dict)
-    additionalProperties: Union["Schema", Reference, bool] | None = Field(default=None)
+    additionalProperties: Union["Schema", Reference] | None = Field(default=None)
 
     discriminator: str | None = Field(default=None)  # 'Discriminator'
     readOnly: bool | None = Field(default=None)

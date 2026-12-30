@@ -817,6 +817,16 @@ def test_schema_boolean_v20(with_schema_boolean_v20):
         B.model_validate({"b": 1})
 
 
+@pytest.mark.parametrize("value, fields", [(False, {"not_"}), (True, set()), ({"type": "string"}, {"type"})])
+def test_schema_boolean_v20_additionalProperties(value, fields):
+    # boolean schemas are converted to Schemas, additionalProperties is never a bool
+    import aiopenapi3.v20
+
+    s = aiopenapi3.v20.Schema.model_validate({"type": "object", "additionalProperties": value})
+    assert isinstance(s.additionalProperties, aiopenapi3.v20.Schema)
+    assert s.additionalProperties.model_fields_set == fields
+
+
 def test_schema_date_types(with_schema_date_types):
     api = OpenAPI("/", with_schema_date_types)
     Integer = api.components.schemas["Integer"].get_type()
