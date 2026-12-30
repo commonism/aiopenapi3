@@ -524,6 +524,14 @@ def test_paths_response_header(httpx2_mock, with_paths_response_header):
     assert h["X-object"].B == "2"
 
 
+def test_paths_response_header_content(httpx2_mock, with_paths_response_header_content):
+    httpx2_mock.add_response(headers={"X-Count": "5", "X-Object": '{"a": "b,c"}'})
+    api = OpenAPI(URLBASE, with_paths_response_header_content, session_factory=httpx2.Client)
+    h, _b = api._.content(return_headers=True)
+    assert h["X-Count"] == 5
+    assert h["X-Object"].a == "b,c"
+
+
 @pytest.mark.httpx2_mock(can_send_already_matched_responses=True)
 def test_paths_response_content_empty(httpx2_mock, with_paths_response_content_empty_vXX):
     httpx2_mock.add_response(status_code=200)

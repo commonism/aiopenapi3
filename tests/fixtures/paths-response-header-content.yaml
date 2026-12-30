@@ -1,0 +1,28 @@
+openapi: 3.1.0
+info:
+  title: ''
+  version: 0.0.0
+servers:
+  - url: http://127.0.0.1/api
+
+paths:
+  /content:
+    get:
+      operationId: content
+      responses:
+        "200":
+          description: ''
+          headers:
+            X-Count:
+              content:
+                application/json:
+                  schema:
+                    type: integer
+            X-Object:
+              content:
+                application/json:
+                  schema:
+                    type: object
+                    properties:
+                      a:
+                        type: string
