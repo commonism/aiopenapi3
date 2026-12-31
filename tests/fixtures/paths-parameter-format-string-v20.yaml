@@ -1,0 +1,34 @@
+swagger: "2.0"
+info:
+  title: v20 parameters with string formats
+  version: 0.0.0
+host: example.org
+schemes: [https]
+
+paths:
+  /format/{p}:
+    get:
+      operationId: format
+      parameters:
+        - name: p
+          in: path
+          required: true
+          type: string
+          format: date-time
+        - name: q
+          in: query
+          type: string
+          format: date-time
+        - name: h
+          in: header
+          type: string
+          format: date-time
+        - name: a
+          in: query
+          type: array
+          items:
+            type: string
+            format: date-time
+      responses:
+        "204":
+          description: ''

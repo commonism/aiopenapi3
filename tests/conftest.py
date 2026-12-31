@@ -248,6 +248,11 @@ def with_paths_parameter_reference_v20():
 
 
 @pytest.fixture
+def with_paths_parameter_format_string_v20():
+    yield _get_parsed_yaml("paths-parameter-format-string-v20.yaml")
+
+
+@pytest.fixture
 def with_paths_parameter_format_v20():
     """
     parameters formatting

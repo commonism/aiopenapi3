@@ -13,6 +13,13 @@ from aiopenapi3 import OpenAPI
 URLBASE = "/"
 
 
+def test_paths_parameter_collection_default_v20(httpx2_mock, with_paths_parameter_format_string_v20):
+    httpx2_mock.add_response(status_code=204)
+    api = OpenAPI("https://example.org/", with_paths_parameter_format_string_v20, session_factory=httpx2.Client)
+    api._.format(parameters={"p": "x", "a": ["x", "y"]})
+    assert httpx2_mock.get_requests()[-1].url.params["a"] == "x,y"
+
+
 def test_paths_v20_parameter_reference(httpx2_mock, with_paths_parameter_reference_v20):
     httpx2_mock.add_response(status_code=204)
     api = OpenAPI("https://example.org/", with_paths_parameter_reference_v20, session_factory=httpx2.Client)

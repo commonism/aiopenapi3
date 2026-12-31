@@ -48,7 +48,7 @@ class _ParameterCodec:
 
     def _decode(self, value):
         if self.type == "array":
-            sep = _ParameterCodec.SEPERATOR_VALUES.get(self.collectionFormat or "csv", None)
+            sep = _ParameterCodec.SEPERATOR_VALUES.get(self.collectionFormat, None)
             if sep:
                 return value.split(sep)
             else:
@@ -65,7 +65,7 @@ class Items(ObjectExtended, _ParameterCodec):
     type: str = Field(...)
     format: str | None = Field(default=None)
     items: Optional["Items"] = Field(default=None)
-    collectionFormat: str | None = Field(default=None)
+    collectionFormat: str = Field(default="csv")
     default: Any = Field(default=None)
     maximum: int | None = Field(default=None)
     exclusiveMaximum: bool | None = Field(default=None)
@@ -118,7 +118,7 @@ class Parameter(ObjectExtended, _ParameterCodec, ParameterBase):
     format: str | None = Field(default=None)
     allowEmptyValue: bool | None = Field(default=None)
     items: Items | Empty | None = Field(default=None)
-    collectionFormat: str | None = Field(default=None)
+    collectionFormat: str = Field(default="csv")
     default: Any = Field(default=None)
     maximum: int | None = Field(default=None)
     exclusiveMaximum: bool | None = Field(default=None)
@@ -144,7 +144,7 @@ class Header(ObjectExtended, _ParameterCodec):
     type: str = Field(...)
     format: str | None = Field(default=None)
     items: Items | None = Field(default=None)
-    collectionFormat: str | None = Field(default=None)
+    collectionFormat: str = Field(default="csv")
     default: Any = Field(default=None)
     maximum: int | None = Field(default=None)
     exclusiveMaximum: bool | None = Field(default=None)
