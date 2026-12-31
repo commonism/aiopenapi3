@@ -198,6 +198,16 @@ def test_reduced(with_extra_reduced, httpx2_mock, compressor):
     assert "A" in api.components.requestBodies
 
 
+def test_reduced_operation_invalid(with_extra_reduced):
+    with pytest.raises(TypeError, match="1"):
+        OpenAPI.load_file(
+            "http://127.0.0.1/api.yaml",
+            with_extra_reduced,
+            plugins=[Reduce(1)],
+            loader=FileSystemLoader(Path("tests/fixtures")),
+        )
+
+
 from aiopenapi3.extra import Cookies
 
 
