@@ -201,6 +201,17 @@ class _ParameterCodec:
             raise ValueError(type_)
         return {name: value}
 
+    @staticmethod
+    def _form_member(value: Any) -> Any:
+        """an object member, formatted like a form-style scalar"""
+        if isinstance(value, bool):
+            return json.dumps(value)
+        if value is None:
+            return ""
+        if isinstance(value, (int, float)):
+            return str(value)
+        return value
+
     def _encode__form(
         self, name: str, type_: str, value: Any, schema: "v3xSchemaType", explode: bool
     ) -> dict[str, Any]:
@@ -239,8 +250,8 @@ class _ParameterCodec:
                 value = ",".join([f"{k},{v}" for k, v in values.items()])
                 return {name: value}
             else:
-                # R=100&G=200&B=150
-                return values
+                # R=100&G=200&B=150 - a cookie value has to be a str
+                return {k: self._form_member(v) for k, v in values.items()}
         else:
             raise ValueError(type_)
 
