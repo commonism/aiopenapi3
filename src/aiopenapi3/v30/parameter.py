@@ -93,7 +93,7 @@ class _ParameterCodec:
         else:
             raise TypeError(f"Unsupported type {t}")
 
-        if self.schema_ is None and in_ in frozenset(["query", "header", "cookie", "path"]):
+        if self.schema_ is None and in_ in frozenset(["query", "header", "cookie", "path", "headers_"]):
             # content - the value is a application/json document, no style applies
             data = value.model_dump(mode="json", exclude_unset=True) if isinstance(value, BaseModel) else value
             document = json.dumps(pydantic_core.to_jsonable_python(data), separators=(",", ":"))
@@ -448,4 +448,5 @@ class Header(ParameterBase, _ParameterCodec):
             assert media is not None
             schema = media.schema_
         # a Reference proxies attribute access to its target Schema
-        return cast("v3xSchemaType", schema), "simple", False, None
+        # "headers_" - from a headers property (Encoding/Response Object), not a Parameter in: header
+        return cast("v3xSchemaType", schema), "simple", False, "headers_"

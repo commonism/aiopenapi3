@@ -85,7 +85,7 @@ def test_formdata_part_headers(httpx2_mock, with_paths_requestbody_formdata_head
     httpx2_mock.add_response(status_code=204)
     api = OpenAPI("http://127.0.0.1/api", with_paths_requestbody_formdata_header_content, session_factory=httpx2.Client)
     cls = api._.meta.operation.requestBody.content["multipart/form-data"].schema_.get_type()
-    api._.meta(data=cls(file="x"), parameters={"X-Count": 5})
+    api._.meta(data=cls(file="x"), parameters={"X-Count": 5, "X-Meta": {"a": "b,c"}})
 
     request = httpx2_mock.get_request()
     msg = email.message_from_string(
@@ -93,6 +93,7 @@ def test_formdata_part_headers(httpx2_mock, with_paths_requestbody_formdata_head
     )
     (part,) = msg.get_payload()
     assert part["X-Count"] == "5"
+    assert part["X-Meta"] == '{"a":"b,c"}'
 
 
 @pytest.mark.httpx2_mock(can_send_already_matched_responses=True)
