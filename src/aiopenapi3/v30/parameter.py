@@ -93,6 +93,14 @@ class _ParameterCodec:
         else:
             raise TypeError(f"Unsupported type {t}")
 
+        if self.schema_ is None and in_ in frozenset(["query", "header", "cookie", "path"]):
+            # content - the value is a application/json document, no style applies
+            data = value.model_dump(mode="json", exclude_unset=True) if isinstance(value, BaseModel) else value
+            document = json.dumps(pydantic_core.to_jsonable_python(data), separators=(",", ":"))
+            if in_ == "path":
+                document = ParameterBase_._encode_path_param(document)
+            return {name: document}
+
         if in_ == "cookie" and type_ == "array" and explode:
             # name=a; name=b - one cookie per name in httpx2, and most servers keep a single value
             raise NotImplementedError(f"cookie parameter {name}: arrays require explode: false")

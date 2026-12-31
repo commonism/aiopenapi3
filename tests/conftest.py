@@ -256,6 +256,11 @@ def with_paths_parameter_format_v20():
 
 
 @pytest.fixture
+def with_paths_parameter_content(openapi_version):
+    yield _get_parsed_yaml("paths-parameter-content.yaml", openapi_version)
+
+
+@pytest.fixture
 def with_paths_parameter_missing(openapi_version):
     yield _get_parsed_yaml("paths-parameter-missing.yaml", openapi_version)
 

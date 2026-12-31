@@ -500,6 +500,20 @@ def test_paths_parameter_format_string(in_, format_, value, expected):
     assert p._encode("a", {"v": value}) == {"a": f"v,{expected}"}
 
 
+def test_paths_parameter_content(httpx2_mock, with_paths_parameter_content):
+    httpx2_mock.add_response(status_code=204)
+    api = OpenAPI(URLBASE, with_paths_parameter_content, session_factory=httpx2.Client)
+    point = {"lat": 10, "long": 60}
+    api._.content(parameters={"q": point, "X-Point": point, "c": point, "p": point})
+
+    request = httpx2_mock.get_requests()[-1]
+    document = '{"lat":10,"long":60}'
+    assert request.url.params["q"] == document
+    assert request.headers["X-Point"] == document
+    assert request.headers["Cookie"] == f"c={document}"
+    assert request.url.raw_path.decode().partition("?")[0] == "/api/content/" + urllib.parse.quote(document, safe="")
+
+
 def test_paths_response_header(httpx2_mock, with_paths_response_header):
     httpx2_mock.add_response(
         headers={"Content-Type": "application/json", "X-required": "1", "X-optional": "1,2,3"}, json="get"
