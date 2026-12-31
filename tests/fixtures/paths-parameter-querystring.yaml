@@ -24,6 +24,14 @@ paths:
       responses:
         '204': {}
 
+  /jsonarray:
+    parameters:
+      - $ref: "#/components/parameters/jsonarray"
+    get:
+      operationId: jsonarray
+      responses:
+        '204': {}
+
   /selector:
     parameters:
       - $ref: "#/components/parameters/selector"
@@ -95,6 +103,15 @@ components:
               - 2
             flag: null
           serializedValue: "%7B%22numbers%22%3A%5B1%2C2%5D%2C%22flag%22%3Anull%7D"
+    jsonarray:
+      in: querystring
+      name: jsonarray
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              type: string
     selector:
       in: querystring
       name: selector
