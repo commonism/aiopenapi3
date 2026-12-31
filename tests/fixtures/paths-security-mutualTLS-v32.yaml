@@ -1,0 +1,9 @@
+openapi: 3.2.0
+info:
+  title: with mutualTLS
+  version: 0.0.0
+
+components:
+  securitySchemes:
+    tls:
+      type: mutualTLS

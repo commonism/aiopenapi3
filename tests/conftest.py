@@ -196,6 +196,11 @@ def with_paths_security_v20():
 
 
 @pytest.fixture
+def with_paths_security_mutualTLS_v32():
+    yield _get_parsed_yaml("paths-security-mutualTLS-v32.yaml")
+
+
+@pytest.fixture
 def with_paths_parameters(openapi_version):
     """
     Provides a spec with parameters

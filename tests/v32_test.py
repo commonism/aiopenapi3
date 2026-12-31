@@ -1,8 +1,11 @@
+import copy
+
 import httpx2
 import pytest
 from pytest_httpx2 import IteratorStream
 
 from aiopenapi3 import OpenAPI, v32
+from aiopenapi3.errors import OperationIdDuplicationError
 
 
 def test_Components():
@@ -148,6 +151,38 @@ def test_MediaType_itemSchema_sync(httpx2_mock, with_schema_itemSchema):
             print(obj)
 
 
+def test_sequence_text_events_fields(httpx2_mock, with_schema_itemSchema):
+    httpx2_mock.add_response(headers={"Content-Type": "text/event-stream"}, content=b"x: y\ndata: a\nid: 1\n\n")
+    api = OpenAPI("https://example.org/api/", with_schema_itemSchema, session_factory=httpx2.Client)
+    with api._.text_events.sequence() as sequence:
+        # unknown fields are ignored
+        assert [i.model_dump(exclude_unset=True) for i in sequence] == [{"data": "a", "id": "1"}]
+
+
+@pytest.mark.asyncio(loop_scope="session")
+async def test_sequence_text_events_fields_async(httpx2_mock, with_schema_itemSchema):
+    httpx2_mock.add_response(headers={"Content-Type": "text/event-stream"}, content=b"x: y\ndata: a\nid: 1\n\n")
+    api = OpenAPI("https://example.org/api/", with_schema_itemSchema, session_factory=httpx2.AsyncClient)
+    async with api._.text_events.sequence() as sequence:
+        assert [i.model_dump(exclude_unset=True) async for i in sequence] == [{"data": "a", "id": "1"}]
+
+
+def test_sequence_unsupported(httpx2_mock, with_paths_response_content_type_octet):
+    httpx2_mock.add_response(headers={"Content-Type": "application/octet-stream"}, content=b"")
+    api = OpenAPI("/", with_paths_response_content_type_octet, session_factory=httpx2.Client)
+    with pytest.raises(NotImplementedError, match="application/octet-stream"), api._.octet.sequence():
+        pass
+
+
+@pytest.mark.asyncio(loop_scope="session")
+async def test_sequence_unsupported_async(httpx2_mock, with_paths_response_content_type_octet):
+    httpx2_mock.add_response(headers={"Content-Type": "application/octet-stream"}, content=b"")
+    api = OpenAPI("/", with_paths_response_content_type_octet, session_factory=httpx2.AsyncClient)
+    with pytest.raises(NotImplementedError, match="application/octet-stream"):
+        async with api._.octet.sequence():
+            pass
+
+
 def test_Response():
     # description
     # summary
@@ -171,6 +206,16 @@ def test_PathItem_additionalOperations(httpx2_mock, with_path_additionalOperatio
     assert api._[("/api/data", "test")]() == "ok"
     request = httpx2_mock.get_requests()[-1]
     assert request.method == "TEST" and request.url.path == "/api/data"
+
+
+@pytest.mark.parametrize("tags", [["a"], []])
+def test_additionalOperations_duplicate(with_path_additionalOperations, tags):
+    dd = copy.deepcopy(with_path_additionalOperations)
+    operations = dd["paths"]["/api/data"]["additionalOperations"]
+    operations["test"]["tags"] = tags
+    operations["other"] = operations["test"]
+    with pytest.raises(OperationIdDuplicationError, match="test"):
+        OpenAPI("https://example.org/api/", dd, use_operation_tags=True)
 
 
 @pytest.mark.parametrize(
@@ -257,3 +302,17 @@ def test_additionalOperations_without_operationId():
     }
     api = OpenAPI("https://example.org/", spec)
     assert list(api._) == ["getA"]
+
+
+def test_SecurityScheme_mutualTLS(with_paths_security_mutualTLS_v32, tmp_path):
+    api = OpenAPI("https://example.org/", with_paths_security_mutualTLS_v32)
+    (cert := tmp_path / "cert.pem").touch()
+    api.authenticate(tls=(cert, cert))
+    for value, cause in (
+        ("cert.pem", TypeError),
+        ((cert,), ValueError),
+        ((cert, tmp_path / "key.pem"), FileNotFoundError),
+    ):
+        with pytest.raises(ValueError, match="Invalid parameter for SecurityScheme tls mutualTLS") as e:
+            api.authenticate(tls=value)
+        assert type(e.value.__cause__) is cause
