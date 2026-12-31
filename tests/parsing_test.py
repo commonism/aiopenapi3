@@ -27,6 +27,25 @@ def test_parsing_version_not_a_string(field, value):
         OpenAPI("/", {field: value, "info": {"title": "", "version": ""}, "paths": {}})
 
 
+@pytest.mark.parametrize(
+    "version, match",
+    [
+        ({"openapi": "3.9.0"}, "openapi version 3.9 not supported"),
+        ({"openapi": "4.0.0"}, "openapi major version 4.0.0 not supported"),
+        ({"swagger": "1.2"}, "swagger version 1.2 not supported"),
+        ({}, "missing openapi/swagger field"),
+    ],
+)
+def test_parsing_version_unsupported(with_parsing_version_missing, version, match):
+    with pytest.raises(ValueError, match=match):
+        OpenAPI("/", {**version, **with_parsing_version_missing})
+
+
+def test_session_factory_invalid(petstore_expanded):
+    with pytest.raises(ValueError, match="invalid return value annotation for session_factory"):
+        OpenAPI("/", petstore_expanded, session_factory=lambda: None)
+
+
 def test_parsing_v20_host_missing(with_parsing_host_missing_v20):
     api = OpenAPI("/", with_parsing_host_missing_v20)
     with pytest.raises(ValueError, match="no host in the description document or its url /"):

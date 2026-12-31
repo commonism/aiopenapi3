@@ -39,6 +39,27 @@ def test_ref_resolution(openapi_version, petstore_expanded):
     assert message.type == "string"
 
 
+def test_ref_setattr(petstore_expanded):
+    """
+    a Reference proxies attributes to its target
+    """
+    api = OpenAPI("/", petstore_expanded)
+    api.components.schemas["Pet"].allOf[0].title = "a"
+    assert api.components.schemas["NewPet"].title == "a"
+
+
+def test_ref_setattr_v20(with_paths_security_v20):
+    api = OpenAPI("/", with_paths_security_v20)
+    (body,) = api._.createUser.operation.parameters
+    body.schema_.title = "a"
+    assert api._root.definitions["User"].title == "a"
+
+
+def test_ref_through_unresolved_ref(with_schema_ref_unresolved):
+    api = OpenAPI("/", with_schema_ref_unresolved)
+    assert api.components.schemas["X"].get_type().model_validate({"x": "b"}).x == "b"
+
+
 def test_allOf_resolution(petstore_expanded):
     """
     Tests that allOfs are resolved correctly

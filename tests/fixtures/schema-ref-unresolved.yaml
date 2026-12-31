@@ -1,0 +1,20 @@
+openapi: 3.0.3
+info:
+  title: $ref through a $ref which is not resolved yet
+  version: 0.0.0
+
+components:
+  schemas:
+    # A is not resolved yet when X.x is
+    X:
+      type: object
+      properties:
+        x:
+          $ref: '#/components/schemas/A/properties/b'
+    A:
+      $ref: '#/components/schemas/B'
+    B:
+      type: object
+      properties:
+        b:
+          type: string
