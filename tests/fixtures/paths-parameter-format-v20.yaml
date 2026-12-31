@@ -88,6 +88,9 @@ paths:
           name: file1
           required: true
           type: file
+        - in: formData
+          name: note
+          type: string
       produces:
         - application/json
       responses:

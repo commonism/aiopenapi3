@@ -233,6 +233,11 @@ def with_paths_parameter_format_complex(openapi_version):
 
 
 @pytest.fixture
+def with_paths_parameter_format_null():
+    yield _get_parsed_yaml("paths-parameter-format-null.yaml")
+
+
+@pytest.fixture
 def with_parsing_host_missing_v20():
     yield _get_parsed_yaml("parsing-host-missing-v20.yaml")
 
@@ -278,6 +283,11 @@ def with_paths_parameter_cookie_form(openapi_version):
 @pytest.fixture
 def with_paths_parameter_cookie_style():
     yield _get_parsed_yaml("paths-parameter-cookie-style.yaml")
+
+
+@pytest.fixture
+def with_paths_parameter_collectionFormat_v20():
+    yield _get_parsed_yaml("paths-parameter-collectionFormat-v20.yaml")
 
 
 @pytest.fixture
@@ -338,6 +348,11 @@ def with_paths_response_content_type_octet(openapi_version):
 @pytest.fixture
 def with_paths_response_header_v20():
     yield _get_parsed_yaml("paths-response-header-v20.yaml")
+
+
+@pytest.fixture
+def with_paths_response_reference_v20():
+    yield _get_parsed_yaml("paths-response-reference-v20.yaml")
 
 
 @pytest.fixture

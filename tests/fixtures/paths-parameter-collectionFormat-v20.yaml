@@ -1,0 +1,35 @@
+swagger: "2.0"
+info:
+  title: with collectionFormat parameters
+  version: 0.0.0
+host: example.org
+schemes: [https]
+
+paths:
+  /multi:
+    get:
+      operationId: multi
+      parameters:
+        - name: a
+          in: query
+          type: array
+          collectionFormat: multi
+          items:
+            type: string
+      responses: &responses
+        "204":
+          description: ''
+  /nested:
+    get:
+      operationId: nested
+      parameters:
+        - name: a
+          in: query
+          type: array
+          collectionFormat: pipes
+          items:
+            type: array
+            collectionFormat: csv
+            items:
+              type: integer
+      responses: *responses

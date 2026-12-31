@@ -198,6 +198,15 @@ def test_paths_security_digest(httpx2_mock, with_paths_security):
     assert v["username"] == auth
 
 
+def test_paths_security_http_unsupported(with_paths_security):
+    dd = copy.deepcopy(with_paths_security)
+    dd["components"]["securitySchemes"]["bearerAuth"]["scheme"] = "hoba"
+    api = OpenAPI(URLBASE, dd, session_factory=httpx2.Client, use_operation_tags=False)
+    api.authenticate(bearerAuth="secret")
+    with pytest.raises(ValueError, match="http/hoba is not supported"):
+        api._.api_v1_auth_login_create(data={})
+
+
 def test_paths_security_combined(httpx2_mock, with_paths_security):
     api = OpenAPI(URLBASE, with_paths_security, session_factory=httpx2.Client, use_operation_tags=False)
     httpx2_mock.add_response(headers={"Content-Type": "application/json"}, json="user")
@@ -211,6 +220,11 @@ def test_paths_security_combined(httpx2_mock, with_paths_security):
 
     api.authenticate(user="theuser", token="thetoken")
     r = api._.api_v1_auth_login_combined(data={}, parameters={})
+
+    # None removes a single credential
+    api.authenticate(token=None)
+    with pytest.raises(ValueError, match="No security requirement satisfied .* given {user}"):
+        r = api._.api_v1_auth_login_combined(data={}, parameters={})
 
     api.authenticate(None)
     with pytest.raises(ValueError, match="No security requirement satisfied"):
@@ -449,16 +463,30 @@ def test_paths_parameter_format_complex(httpx2_mock, with_paths_parameter_format
 
 
 @pytest.mark.parametrize(
-    "in_, style, expected", [("path", "matrix", ";a=1,2"), ("path", "label", ".1.2"), ("query", "pipeDelimited", "1|2")]
+    "in_, style, explode, expected",
+    [
+        ("path", "matrix", False, ";a=1,2"),
+        ("path", "matrix", True, ";a=1;a=2"),
+        ("path", "label", False, ".1.2"),
+        ("query", "pipeDelimited", False, "1|2"),
+    ],
 )
-def test_paths_parameter_format_array_items(in_, style, expected):
+def test_paths_parameter_format_array_items(in_, style, explode, expected):
     from aiopenapi3.v30.parameter import Parameter
 
     schema = {"type": "array", "items": {"type": "integer"}}
     p = Parameter.model_validate(
-        {"name": "a", "in": in_, "required": True, "style": style, "explode": False, "schema": schema}
+        {"name": "a", "in": in_, "required": True, "style": style, "explode": explode, "schema": schema}
     )
     assert p._encode("a", [1, 2]) == {"a": expected}
+
+
+def test_paths_parameter_format_null(httpx2_mock, with_paths_parameter_format_null):
+    httpx2_mock.add_response(status_code=204)
+    api = OpenAPI(URLBASE, with_paths_parameter_format_null, session_factory=httpx2.Client)
+    api._.a(parameters={"X-Null": None, "q": None})
+    request = httpx2_mock.get_requests()[-1]
+    assert "X-Null" not in request.headers and request.url.query == b""
 
 
 def test_paths_parameter_cookie_array():
@@ -609,6 +637,21 @@ def test_paths_parameter_content(httpx2_mock, with_paths_parameter_content):
     assert request.url.raw_path.decode().partition("?")[0] == "/api/content/" + urllib.parse.quote(document, safe="")
 
 
+def test_paths_requestbody_invalid(petstore_expanded):
+    api = OpenAPI(URLBASE, petstore_expanded, session_factory=httpx2.Client)
+    with pytest.raises(ValueError, match="Request Body is required but none was provided."):
+        api._.addPet()
+    with pytest.raises(TypeError):
+        api._.addPet(data="pet")
+
+
+def test_paths_args(petstore_expanded):
+    api = OpenAPI(URLBASE, petstore_expanded, session_factory=httpx2.Client)
+    assert api._.findPets.data is None and api._.findPets.args()["data"] is None
+    assert api._.addPet.args()["data"] is api._.addPet.data is not None
+    assert api._.findPets.return_value(404) is None
+
+
 def test_paths_response_header(httpx2_mock, with_paths_response_header):
     httpx2_mock.add_response(
         headers={"Content-Type": "application/json", "X-required": "1", "X-optional": "1,2,3"}, json="get"
@@ -675,6 +718,17 @@ def test_paths_response_content_type_octet(httpx2_mock, with_paths_response_cont
     request = httpx2_mock.get_requests()[-1]
 
 
+def test_paths_response_schema_missing(httpx2_mock, petstore_expanded):
+    from aiopenapi3 import ResponseSchemaError
+
+    dd = copy.deepcopy(petstore_expanded)
+    dd["paths"]["/pets"]["get"]["responses"]["200"]["content"]["application/json"] = {}
+    httpx2_mock.add_response(json="ok")
+    api = OpenAPI("/", dd, session_factory=httpx2.Client)
+    with pytest.raises(ResponseSchemaError):
+        api._.findPets()
+
+
 @pytest.mark.httpx2_mock(can_send_already_matched_responses=True)
 def test_paths_tags(httpx2_mock, with_paths_tags):
     import copy
@@ -682,6 +736,7 @@ def test_paths_tags(httpx2_mock, with_paths_tags):
     httpx2_mock.add_response(headers={"Content-Type": "application/json"}, json="list")
     api = OpenAPI(URLBASE, with_paths_tags, session_factory=httpx2.Client, use_operation_tags=True)
     b = api._.users.list()
+    assert api.createRequest("users.list")() == "list"
     r = frozenset(api._)
     assert frozenset(["items.list", "objects.list", "users.list"]) == r
 
@@ -689,6 +744,10 @@ def test_paths_tags(httpx2_mock, with_paths_tags):
         OpenAPI(URLBASE, with_paths_tags, session_factory=httpx2.Client, use_operation_tags=False)
 
     spec = copy.deepcopy(with_paths_tags)
+    spec["paths"]["/item/"]["get"]["tags"] = ["users"]
+    with pytest.raises(OperationIdDuplicationError, match="list"):
+        OpenAPI(URLBASE, spec, session_factory=httpx2.Client, use_operation_tags=True)
+
     for k in ("/user/", "/item/"):
         spec["paths"][k]["get"]["operationId"] = f"list{k[1:-1]}"
 

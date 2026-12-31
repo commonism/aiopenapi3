@@ -1,0 +1,24 @@
+openapi: 3.0.3
+info:
+  title: with nullable parameters
+  version: 0.0.0
+servers:
+  - url: http://127.0.0.1/api
+
+paths:
+  /a:
+    get:
+      operationId: a
+      parameters:
+        - name: X-Null
+          in: header
+          schema: &nullable
+            type: string
+            nullable: true
+        - name: q
+          in: query
+          style: pipeDelimited
+          schema: *nullable
+      responses:
+        "204":
+          description: ''

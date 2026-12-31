@@ -12,6 +12,7 @@ import yarl
 from httpx2._multipart import MultipartStream
 
 from aiopenapi3 import OpenAPI
+from aiopenapi3.errors import HeadersMissingError
 
 URLBASE = "/"
 
@@ -79,6 +80,20 @@ def test_paths_v20_args(with_paths_security_v20):
     args = api._.createUser.args()
     assert args["data"] is api._.createUser.data is not None
     assert [p.name for p in args["parameters"]] == [p.name for p in api._.createUser.operation.parameters]
+    assert api._.listUsers.data is None
+    assert api._.createUser.return_value(404) is None
+
+
+def test_paths_v20_response_reference(httpx2_mock, with_paths_response_reference_v20):
+    httpx2_mock.add_response(url="https://example.org/a", json="a")
+    httpx2_mock.add_response(url="https://example.org/b", json="b")
+    api = OpenAPI("https://example.org/", with_paths_response_reference_v20, session_factory=httpx2.Client)
+    assert api._.a() == "a"
+    httpx2_mock.add_response(url="https://example.org/a", status_code=201, json=1)
+    assert api._.a() == 1
+    # without operationId
+    assert list(api._) == ["a"]
+    assert api.createRequest(("/b", "get"))() == "b"
 
 
 def test_paths_security_v20_parse(with_paths_security_v20):
@@ -175,6 +190,25 @@ def test_paths_security_v20_post_body(httpx2_mock, with_paths_security_v20):
         api._.createUser(data=None, parameters={})
     api._.createUser(data={}, parameters={})
     api._.createUser(data=user, parameters={})
+    with pytest.raises(TypeError):
+        api._.createUser(data="user", parameters={})
+
+    dd = copy.deepcopy(with_paths_security_v20)
+    dd["consumes"] = ["application/xml"]
+    api = OpenAPI(URLBASE, dd, session_factory=httpx2.Client)
+    api.authenticate(HeaderAuth=f"Bearer {auth}")
+    with pytest.raises(NotImplementedError, match="application/xml"):
+        api._.createUser(data=user, parameters={})
+
+
+@pytest.mark.asyncio(loop_scope="session")
+async def test_paths_security_v20_async(httpx2_mock, with_paths_security_v20):
+    api = OpenAPI(URLBASE, with_paths_security_v20, session_factory=httpx2.AsyncClient)
+    api.authenticate(HeaderAuth="secret")
+    httpx2_mock.add_response(json={"id": 1, "name": "test"})
+    headers, user = await api._.createUser(data={}, parameters={}, return_headers=True)
+    assert headers == {} and user.name == "test"
+    assert httpx2_mock.get_requests()[-1].headers["Authorization"] == "secret"
 
 
 def test_paths_security_v20_parameters(httpx2_mock, with_paths_security_v20):
@@ -186,6 +220,9 @@ def test_paths_security_v20_parameters(httpx2_mock, with_paths_security_v20):
 
     with pytest.raises(ValueError, match=r"Required Parameter \['userId'\] missing \(provided \[\]\)"):
         api._.getUser(data={}, parameters={})
+
+    with pytest.raises(ValueError, match=r"Parameter \['unknown'\] unknown \(accepted \['userId'\]\)"):
+        api._.getUser(data={}, parameters={"userId": 1, "unknown": 1})
 
     httpx2_mock.add_response(headers={"Content-Type": "application/json"}, json=[user.model_dump()])
     api.authenticate(None)
@@ -208,13 +245,22 @@ def test_paths_response_header_v20(httpx2_mock, with_paths_response_header_v20):
     o = h["X-optional"]
     assert isinstance(o, list) and len(o) == 3 and isinstance(o[0], str) and o[-1] == "3"
 
-    # seems like there is no notion of required headers in swagger
-    # with pytest.raises(ValueError, match=r"missing Header \['x-required'\]"):
-    #     httpx2_mock.add_response(
-    #         headers={"Content-Type": "application/json", "X-optional": "2"}, content=b"[]"
-    #     )
-    #     h, b = api._.get(return_headers=True)
-    #     request = httpx2_mock.get_requests()[-1]
+    # all headers are required in swagger
+    httpx2_mock.add_response(headers={"Content-Type": "application/json", "X-optional": "2"}, json="get")
+    with pytest.raises(HeadersMissingError) as e:
+        api._.get()
+    assert list(e.value.missing) == ["x-required"]
+
+
+@pytest.mark.httpx2_mock(can_send_already_matched_responses=True)
+def test_paths_parameter_collectionFormat_v20(httpx2_mock, with_paths_parameter_collectionFormat_v20):
+    httpx2_mock.add_response(status_code=204)
+    api = OpenAPI(URLBASE, with_paths_parameter_collectionFormat_v20, session_factory=httpx2.Client)
+    api._.multi(parameters={"a": ["a", "b"]})
+    assert httpx2_mock.get_requests()[-1].url.params.get_list("a") == ["a", "b"]
+
+    api._.nested(parameters={"a": [[1, 2], [3]]})
+    assert httpx2_mock.get_requests()[-1].url.params.get_list("a") == ["1,2|3"]
 
 
 @pytest.mark.httpx2_mock(can_send_already_matched_responses=True)
@@ -245,16 +291,21 @@ def test_paths_parameter_format_v20(httpx2_mock, with_paths_parameter_format_v20
     params = {x.name: "" for x in api._.formdata.operation.parameters}
     params["file0"] = ("file0name", io.BytesIO(b"x"), "ct")
     params["file1"] = ("file1name", io.BytesIO(b"y"), "ct")
+    params["note"] = "a note"
     result = api._.formdata(parameters=params)
     request = httpx2_mock.get_requests()[-1]
 
-    files = {}
+    fields, files = {}, {}
+
+    def on_field(field):
+        fields[field.field_name] = field.value
 
     def on_file(file):
         file.file_object.seek(0)
         files[file.field_name] = (file.file_name.decode(), file.file_object)
 
-    python_multipart.parse_form(request.headers, io.BytesIO(request.content), None, on_file)
+    python_multipart.parse_form(request.headers, io.BytesIO(request.content), on_field, on_file)
+    assert fields == {b"note": b"a note"}
 
     ms = MultipartStream({}, files=files)
 
@@ -277,6 +328,12 @@ def test_paths_parameter_format_v20(httpx2_mock, with_paths_parameter_format_v20
     request = httpx2_mock.get_requests()[-1]
     assert (v := urllib.parse.parse_qs(request.content.decode())) is not None and v["A"] == ["a"] and v["B"] == ["5"]
     assert result == "ok"
+
+    dd = copy.deepcopy(with_paths_parameter_format_v20)
+    dd["paths"]["/urlencoded"]["post"]["consumes"] = ["application/json"]
+    api = OpenAPI(URLBASE, dd, session_factory=httpx2.Client)
+    with pytest.raises(ValueError, match="operation does not consume form data but parameter A is formData"):
+        api._.urlencoded(parameters=params)
 
 
 def test_paths_response_file(httpx2_mock, with_paths_parameter_format_v20):
