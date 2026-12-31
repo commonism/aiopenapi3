@@ -1,0 +1,12 @@
+openapi: 3.0.3
+info:
+  title: nullable dictionary
+  version: 0.0.0
+
+components:
+  schemas:
+    X:
+      type: object
+      additionalProperties:
+        type: integer
+      nullable: true

@@ -479,6 +479,11 @@ def with_schema_type_missing():
 
 
 @pytest.fixture
+def with_schema_type_unknown():
+    yield _get_parsed_yaml("schema-type-unknown.yaml")
+
+
+@pytest.fixture
 def with_schema_type_string_format_byte_base64():
     yield _get_parsed_yaml("schema-type-string-format-byte-base64.yaml")
 
@@ -486,6 +491,11 @@ def with_schema_type_string_format_byte_base64():
 @pytest.fixture
 def with_schema_array():
     yield _get_parsed_yaml("schema-array.yaml")
+
+
+@pytest.fixture
+def with_schema_array_self_reference():
+    yield _get_parsed_yaml("schema-array-self-reference.yaml")
 
 
 @pytest.fixture
@@ -519,6 +529,11 @@ def with_schema_additionalProperties_nullable_allof():
 
 
 @pytest.fixture
+def with_schema_dictionary_nullable():
+    yield _get_parsed_yaml("schema-dictionary-nullable.yaml")
+
+
+@pytest.fixture
 def with_schema_date_types():
     yield _get_parsed_yaml("schema-date-types.yaml")
 
@@ -544,8 +559,18 @@ def with_schema_property_name_is_type():
 
 
 @pytest.fixture
+def with_schema_property_names():
+    yield _get_parsed_yaml("schema-property-names.yaml")
+
+
+@pytest.fixture
 def with_schema_constraints():
     yield _get_parsed_yaml("schema-constraints.yaml")
+
+
+@pytest.fixture(params=["v20", "v30"])
+def with_schema_constraints_exclusive_vXX(request):
+    yield _get_parsed_yaml(f"schema-constraints-exclusive-{request.param}.yaml")
 
 
 @pytest.fixture
@@ -639,6 +664,11 @@ def with_schema_oneOf_mixed():
 @pytest.fixture
 def with_schema_anyOf():
     yield _get_parsed_yaml("schema-anyOf.yaml")
+
+
+@pytest.fixture
+def with_schema_anyOf_discriminator():
+    yield _get_parsed_yaml("schema-anyOf-discriminator.yaml")
 
 
 @pytest.fixture
