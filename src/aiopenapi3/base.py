@@ -144,6 +144,11 @@ class RootBase:
                         if not value.mapping:
                             value.mapping = {}
 
+                            # oneOf/anyOf may not have been visited yet - v3.1 $ref entries are still Schemas
+                            for items in (getattr(obj, "oneOf", None), getattr(obj, "anyOf", None)):
+                                if items:
+                                    replaceSchemaReference(items)
+
                             for v in getattr(obj, "oneOf", []) + getattr(obj, "anyOf", []):
                                 k = Path(JSONReference.split(v.ref)[1]).parts[-1]
                                 value.mapping[k] = v

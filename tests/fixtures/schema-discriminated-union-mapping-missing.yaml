@@ -1,0 +1,28 @@
+openapi: 3.1.0
+info:
+  title: discriminator without mapping
+  version: 0.0.0
+paths: {}
+
+components:
+  schemas:
+    Cat:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum: [Cat]
+      required: [kind]
+    Dog:
+      type: object
+      properties:
+        kind:
+          type: string
+          enum: [Dog]
+      required: [kind]
+    Pet:
+      oneOf:
+        - $ref: "#/components/schemas/Cat"
+        - $ref: "#/components/schemas/Dog"
+      discriminator:
+        propertyName: kind

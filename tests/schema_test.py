@@ -871,6 +871,28 @@ def test_schema_date_time_offset():
         T.model_validate("2026-08-29T15:04:22")
 
 
+def test_schema_discriminated_union_mapping_missing(with_schema_discriminated_union_mapping_missing, monkeypatch):
+    """
+    Without a mapping, the discriminator builds one from oneOf/anyOf. Before resolve has visited oneOf/anyOf,
+    v3.1 entries are Schemas with a ref. model_fields_set is a set, its order depends on the hash seed;
+    iterate it alphabetically, so discriminator comes before oneOf whatever the seed.
+    """
+
+    class Alphabetical(set):
+        def __iter__(self):
+            return iter(sorted(set.__iter__(self)))
+
+    monkeypatch.setattr(
+        aiopenapi3.base.ObjectBase,
+        "model_fields_set",
+        property(lambda self: Alphabetical(self.__pydantic_fields_set__)),
+    )
+
+    api = OpenAPI("/", with_schema_discriminated_union_mapping_missing)
+    Pet = api.components.schemas["Pet"].get_type()
+    assert isinstance(Pet.model_validate({"kind": "Dog"}).root, api.components.schemas["Dog"].get_type())
+
+
 def test_schema_title_name_collision(with_schema_title_name_collision):
     api = OpenAPI("/", with_schema_title_name_collision)
     C = api.components.schemas["C"].get_type()
