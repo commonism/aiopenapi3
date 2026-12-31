@@ -359,6 +359,7 @@ def test_schema_with_patternProperties(with_schema_patternProperties):
     assert sorted(typing.get_args(a.aio3_patternProperty.__annotations__["item"])) == ["^I_", "^S_"]
 
     assert a.aio3_patternProperties == {"^S_": [], "^I_": [("I_5", 100)]}
+    assert A.model_validate({"S_5": "s"}).aio3_patternProperties == {"^S_": [("S_5", "s")], "^I_": []}
 
     with pytest.raises(ValidationError):
         A.model_validate({"X_5": {1: 2}})
@@ -473,6 +474,18 @@ def test_schema_constraints(with_schema_constraints):
             C(i)
 
 
+def test_schema_constraints_exclusive(with_schema_constraints_exclusive_vXX):
+    api = OpenAPI("/", with_schema_constraints_exclusive_vXX)
+    schemas = api._root.definitions if "swagger" in with_schema_constraints_exclusive_vXX else api.components.schemas
+    A = schemas["A"].get_type()
+    for i in range(12):
+        if i in (4, 6, 8):
+            A(i)
+        else:
+            with pytest.raises(ValidationError):
+                A(i)
+
+
 def test_schema_enum(with_schema_enum):
     api = OpenAPI("/", with_schema_enum)
     Integer = api.components.schemas["Integer"].get_type()
@@ -519,6 +532,7 @@ def test_schema_enum_array(with_schema_enum_array):
 def test_schema_pathitems(httpx2_mock, with_schema_pathitems):
     httpx2_mock.add_response(headers={"Content-Type": "application/json"}, json={"foo": "bar"})
     api = OpenAPI("/", with_schema_pathitems, session_factory=httpx2.Client)
+    assert list(api._) == ["b"]
     req = api.createRequest(("/a", "get"))
     r = req()
 
@@ -658,6 +672,43 @@ def test_schema_anyOf(with_schema_anyOf):
     ol = api.components.schemas["OL"]
     tol = ol.get_type()
     m = tol.model_validate([{"type": "a", "value": 1}])
+
+
+def test_schema_anyOf_discriminator(with_schema_anyOf_discriminator):
+    X = OpenAPI("/", with_schema_anyOf_discriminator).components.schemas["X"].get_type()
+    assert X.model_validate({"type": "B", "value": "b"}).root.value == "b"
+    # the discriminator selects A, there is no fallback to B
+    with pytest.raises(ValidationError, match="A.value"):
+        X.model_validate({"type": "A", "value": "a"})
+
+
+def test_schema_dictionary_nullable(with_schema_dictionary_nullable):
+    X = OpenAPI("/", with_schema_dictionary_nullable).components.schemas["X"].get_type()
+    assert X.model_validate({"a": 1}).root == {"a": 1}
+    assert X.model_validate(None).root is None
+    with pytest.raises(ValidationError):
+        X.model_validate({"a": "b"})
+
+
+def test_schema_array_self_reference(with_schema_array_self_reference):
+    X = OpenAPI("/", with_schema_array_self_reference).components.schemas["X"].get_type()
+    assert X.model_validate([[], [[]]]).model_dump() == [[], [[]]]
+    with pytest.raises(ValidationError):
+        X.model_validate([1])
+
+
+def test_schema_property_names(with_schema_property_names):
+    # names pydantic does not accept are renamed, the alias is the name
+    data = {"_id": 1, "model_x": 2, "copy": 3, "a-b": 4}
+    X = OpenAPI("/", with_schema_property_names).components.schemas["X"].get_type()
+    x = X.model_validate(data)
+    assert (x.id_, x.xmodel_x, x.copy_, x.a_b) == (1, 2, 3, 4)
+    assert x.model_dump(by_alias=True) == data
+
+
+def test_schema_type_unknown(with_schema_type_unknown):
+    with pytest.raises(ValueError, match="unknown"):
+        OpenAPI("/", with_schema_type_unknown)
 
 
 def test_schema_type_validators(with_schema_type_validators):

@@ -1,0 +1,18 @@
+openapi: 3.1.0
+info:
+  title: property names pydantic does not accept
+  version: 0.0.0
+
+components:
+  schemas:
+    X:
+      type: object
+      properties:
+        _id:
+          type: integer
+        model_x:
+          type: integer
+        copy:
+          type: integer
+        a-b:
+          type: integer

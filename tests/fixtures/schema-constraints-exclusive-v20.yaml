@@ -1,0 +1,13 @@
+swagger: "2.0"
+info:
+  title: boolean exclusiveMinimum
+  version: 0.0.0
+paths: {}
+
+definitions:
+  A:
+    type: integer
+    minimum: 2
+    exclusiveMinimum: true
+    maximum: 8
+    multipleOf: 2

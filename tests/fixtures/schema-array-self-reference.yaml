@@ -1,0 +1,11 @@
+openapi: 3.1.0
+info:
+  title: array of itself
+  version: 0.0.0
+
+components:
+  schemas:
+    X:
+      type: array
+      items:
+        $ref: '#/components/schemas/X'

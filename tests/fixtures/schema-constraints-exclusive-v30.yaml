@@ -1,0 +1,13 @@
+openapi: 3.0.3
+info:
+  title: boolean exclusiveMinimum
+  version: 0.0.0
+
+components:
+  schemas:
+    A:
+      type: integer
+      minimum: 2
+      exclusiveMinimum: true
+      maximum: 8
+      multipleOf: 2

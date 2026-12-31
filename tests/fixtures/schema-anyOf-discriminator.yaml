@@ -1,0 +1,32 @@
+openapi: 3.0.3
+info:
+  title: anyOf with discriminator
+  version: 0.0.0
+
+components:
+  schemas:
+    A:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [A]
+        value:
+          type: integer
+      required: [type, value]
+    B:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [B]
+        value:
+          type: string
+      required: [type, value]
+    X:
+      type: object
+      anyOf:
+        - $ref: '#/components/schemas/A'
+        - $ref: '#/components/schemas/B'
+      discriminator:
+        propertyName: type
