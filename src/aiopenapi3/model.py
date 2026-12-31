@@ -1,6 +1,5 @@
 import collections
 import dataclasses
-import datetime
 import inspect
 import logging
 import re
@@ -8,6 +7,7 @@ import typing
 from typing import Annotated, Any, ClassVar, Literal, Optional, TypeGuard, Union, cast
 
 import pydantic
+import pydantic_core
 from pydantic import BaseModel, ConfigDict, Field, RootModel, create_model
 from pydantic.root_model import RootModelRootType
 
@@ -35,6 +35,26 @@ TYPES_SCHEMA_MAP = {v: k for k, v in SCHEMA_TYPES_MAP.items()}
 SCHEMA_TYPES = frozenset(SCHEMA_TYPES_MAP.keys())
 
 
+try:
+    from pydantic_extra_types.tz_time import AwareTime, NaiveTime  # type: ignore[import-not-found]
+except ImportError:
+    # pydantic_extra_types.tz_time, as far as used here - as a type, not in Annotated
+    class _TzConstrainedTime:
+        TZ_CONSTRAINT: ClassVar[Literal["aware", "naive"]]
+
+        @classmethod
+        def __get_pydantic_core_schema__(
+            cls, source: type[Any], handler: pydantic.GetCoreSchemaHandler
+        ) -> pydantic_core.core_schema.CoreSchema:
+            return pydantic_core.core_schema.time_schema(tz_constraint=cls.TZ_CONSTRAINT)
+
+    class NaiveTime(_TzConstrainedTime):  # type: ignore[no-redef]
+        TZ_CONSTRAINT = "naive"
+
+    class AwareTime(_TzConstrainedTime):  # type: ignore[no-redef]
+        TZ_CONSTRAINT = "aware"
+
+
 def generate_type_format_to_class():
     """
     initialize type_format_to_class
@@ -52,9 +72,11 @@ def generate_type_format_to_class():
     type_format_to_class["string"]["byte"] = Base64Str
     # RFC 3339 date-time requires an offset
     type_format_to_class["string"]["date-time"] = AwareDatetime
+    # RFC 3339 full-time requires an offset
+    type_format_to_class["string"]["time"] = AwareTime
     # https://spec.openapis.org/registry/format/ - RFC 3339 without the offset
     type_format_to_class["string"]["date-time-local"] = NaiveDatetime
-    type_format_to_class["string"]["time-local"] = datetime.time
+    type_format_to_class["string"]["time-local"] = NaiveTime
 
     type_format_to_class["integer"][None] = int
 
@@ -80,8 +102,6 @@ def class_from_schema(s, _type):
 
 import functools
 import operator
-
-import pydantic_core
 
 
 class ConfiguredRootModel(RootModel[RootModelRootType]):
