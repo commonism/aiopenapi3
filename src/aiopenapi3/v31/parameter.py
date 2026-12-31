@@ -64,4 +64,5 @@ class Header(ParameterBase, _ParameterCodec):
             assert media is not None
             schema = media.schema_
         # a Reference proxies attribute access to its target Schema
-        return cast("v3xSchemaType", schema), "simple", False, None
+        # "headers_" - from a headers property (Encoding/Response Object), not a Parameter in: header
+        return cast("v3xSchemaType", schema), "simple", False, "headers_"
