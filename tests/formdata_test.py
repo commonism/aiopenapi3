@@ -4,7 +4,7 @@ import httpx2
 import pytest
 
 from aiopenapi3 import OpenAPI
-from aiopenapi3.v30.formdata import MultipartParameter, encode_multipart_parameters
+from aiopenapi3.v30.formdata import MultipartParameter, encode_content, encode_multipart_parameters
 
 
 def test_encode_formdata():
@@ -32,6 +32,25 @@ def test_encode_formdata():
     m = encode_multipart_parameters(ITEMS)
     data = m.as_string()
     assert data
+
+
+@pytest.mark.parametrize(
+    "codec, expected",
+    [
+        ("base16", b"FBFF3D"),
+        ("base32", b"7P7T2==="),
+        ("base64", b"+/89"),
+        ("base64url", b"-_89"),
+        ("quoted-printable", b"=FB=FF=3D"),
+    ],
+)
+def test_encode_content(codec, expected):
+    assert encode_content(b"\xfb\xff=", codec) == expected
+
+
+def test_encode_content_unsupported():
+    with pytest.raises(ValueError, match="unsupported codec rot13"):
+        encode_content(b"", "rot13")
 
 
 def test_formdata_encoding(httpx2_mock, with_paths_requestbody_formdata_encoding):
@@ -94,6 +113,36 @@ def test_formdata_part_headers(httpx2_mock, with_paths_requestbody_formdata_head
     (part,) = msg.get_payload()
     assert part["X-Count"] == "5"
     assert part["X-Meta"] == '{"a":"b,c"}'
+
+
+@pytest.mark.parametrize("headers, expected", [((), None), (({"X-A": "a"},), "a")], ids=["3-tuple", "4-tuple"])
+def test_formdata_list(httpx2_mock, with_paths_requestbody_formdata_header_content, headers, expected):
+    import email
+    import io
+
+    httpx2_mock.add_response(status_code=204)
+    api = OpenAPI("http://127.0.0.1/api", with_paths_requestbody_formdata_header_content, session_factory=httpx2.Client)
+    file = ("name.png", io.BytesIO(b"data"), "image/png", *headers)
+    api._.meta(data=[("file", file), ("text", "value")], parameters={"X-Count": 5})
+
+    request = httpx2_mock.get_request()
+    msg = email.message_from_bytes(f"Content-Type: {request.headers['content-type']}\n\n".encode() + request.content)
+    parts = {p.get_param("name", header="content-disposition"): p for p in msg.get_payload()}
+    assert parts["text"].get_payload() == "value"
+    part = parts["file"]
+    assert (part.get_filename(), part.get_content_type(), part.get_payload()) == ("name.png", "image/png", "data")
+    assert (part["X-Count"], part["X-A"]) == ("5", expected)
+
+
+def test_formdata_invalid(with_paths_requestbody_formdata_encoding):
+    api = OpenAPI("http://localhost/api", with_paths_requestbody_formdata_encoding, session_factory=httpx2.Client)
+    for data in ({"id": "1"}, [("id", 1)]):
+        with pytest.raises(TypeError):
+            api._.encoding(data=data)
+    with pytest.raises(TypeError):
+        api._.urlEncoded(data={"id": "1"})
+    with pytest.raises(NotImplementedError, match="image/jpeg"):
+        api._.mediaTypes(data=b"")
 
 
 @pytest.mark.httpx2_mock(can_send_already_matched_responses=True)
