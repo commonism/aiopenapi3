@@ -314,7 +314,8 @@ class ParameterBase:
     @staticmethod
     def _encode_path_param(value: Any) -> str:
         # RFC 6570 - everything but unreserved, style delimiters are added after quoting
-        return urllib.parse.quote(str(value), safe="")
+        # bytes - format: binary, the octets are percent-encoded
+        return urllib.parse.quote(value if isinstance(value, bytes) else str(value), safe="")
 
 
 class DiscriminatorBase:
