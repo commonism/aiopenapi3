@@ -1,0 +1,38 @@
+openapi: 3.1.0
+info:
+  title: ''
+  version: 0.0.0
+servers:
+  - url: http://127.0.0.1/api
+
+paths:
+  /meta:
+    post:
+      operationId: meta
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+            encoding:
+              file:
+                contentType: text/plain
+                headers:
+                  X-Count:
+                    schema:
+                      type: integer
+                  X-Meta:
+                    content:
+                      application/json:
+                        schema:
+                          type: object
+                          properties:
+                            a:
+                              type: string
+      responses:
+        "204":
+          description: ''

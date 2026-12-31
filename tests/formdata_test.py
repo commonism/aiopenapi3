@@ -79,6 +79,22 @@ Content-Type: {request.headers["content-type"]}
     assert result == "ok"
 
 
+def test_formdata_part_headers(httpx2_mock, with_paths_requestbody_formdata_header_content):
+    import email
+
+    httpx2_mock.add_response(status_code=204)
+    api = OpenAPI("http://127.0.0.1/api", with_paths_requestbody_formdata_header_content, session_factory=httpx2.Client)
+    cls = api._.meta.operation.requestBody.content["multipart/form-data"].schema_.get_type()
+    api._.meta(data=cls(file="x"), parameters={"X-Count": 5})
+
+    request = httpx2_mock.get_request()
+    msg = email.message_from_string(
+        f"MIME-Version: 1.0\nContent-Type: {request.headers['content-type']}\n\n{request.content.decode()}\n"
+    )
+    (part,) = msg.get_payload()
+    assert part["X-Count"] == "5"
+
+
 @pytest.mark.httpx2_mock(can_send_already_matched_responses=True)
 def test_formdata_file(httpx2_mock, with_paths_requestbody_formdata_encoding):
     import io

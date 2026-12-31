@@ -541,6 +541,11 @@ def with_paths_requestbody_formdata_encoding():
     yield _get_parsed_yaml("paths-requestbody-formdata-encoding.yaml")
 
 
+@pytest.fixture
+def with_paths_requestbody_formdata_header_content(openapi_version):
+    yield _get_parsed_yaml("paths-requestbody-formdata-header-content.yaml", openapi_version)
+
+
 @pytest.fixture(scope="session")
 def with_paths_requestbody_formdata_wtforms():
     yield _get_parsed_yaml("paths-requestbody-formdata-wtforms.yaml")

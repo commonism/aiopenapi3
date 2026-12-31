@@ -368,7 +368,7 @@ class Request(RequestBase):
             values = spec._encode(name, value)
             assert isinstance(values, dict)
 
-            if isinstance(spec, (v30.parameter.Header, v31.parameter.Header)):
+            if isinstance(spec, (v30.parameter.Header, v31.parameter.Header, v32.parameter.Header)):
                 mph.update(values)
             elif spec.in_ == "header":
                 self.req.headers.update(values)
