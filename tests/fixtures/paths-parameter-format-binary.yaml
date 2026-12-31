@@ -1,0 +1,58 @@
+openapi: 3.1.0
+info:
+  title: format binary parameters
+  version: 0.0.0
+servers:
+  - url: http://127.0.0.1/api
+
+components:
+  schemas:
+    binary:
+      type: string
+      format: binary
+
+paths:
+  /path/{p}/{a}:
+    get:
+      operationId: path
+      parameters:
+        - name: p
+          in: path
+          required: true
+          schema:
+            $ref: "#/components/schemas/binary"
+        - name: a
+          in: path
+          required: true
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/binary"
+      responses:
+        "204":
+          description: ''
+  /other:
+    get:
+      operationId: other
+      parameters:
+        - name: q
+          in: query
+          schema:
+            $ref: "#/components/schemas/binary"
+        - name: h
+          in: header
+          schema:
+            $ref: "#/components/schemas/binary"
+        - name: c
+          in: cookie
+          schema:
+            $ref: "#/components/schemas/binary"
+        - name: qa
+          in: query
+          schema:
+            type: array
+            items:
+              $ref: "#/components/schemas/binary"
+      responses:
+        "204":
+          description: ''

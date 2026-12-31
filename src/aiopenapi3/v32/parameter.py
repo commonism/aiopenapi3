@@ -47,7 +47,7 @@ class ParameterBase(ObjectExtended, _ParameterBase):
     content: dict[str, "MediaType"] | None = None
 
 
-class _In(str, enum.Enum):
+class _In(enum.StrEnum):
     query = "query"
     querystring = "querystring"
     header = "header"

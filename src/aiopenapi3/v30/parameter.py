@@ -135,7 +135,14 @@ class _ParameterCodec:
             # name=a; name=b - one cookie per name in httpx2, and most servers keep a single value
             raise NotImplementedError(f"cookie parameter {name}: arrays require explode: false")
 
-        if not isinstance(value, (BaseModel, bytes)):
+        # format: binary - octets, no JSON form
+        binary = isinstance(value, bytes) or (type_ == "array" and any(isinstance(v, bytes) for v in value))
+        if binary and in_ != "path":
+            # httpx2 can not send octets in query, header or cookie - and a header has no defined form for them
+            raise NotImplementedError(
+                f"{in_} parameter {name}: format: binary is supported in the path only, use format: byte"
+            )
+        if not isinstance(value, BaseModel) and not binary:
             # the type's serialization, like a JSON body - RFC 3339 date-time, ISO 8601 duration, base64 for byte
             # a RootModel dumps its root - any JSON value, not a dict
             value = cast(Any, model.model_dump(mode="json"))
@@ -452,7 +459,7 @@ class ParameterBase(ObjectExtended, ParameterBase_):
     content: dict[str, "MediaType"] = Field(default_factory=dict)
 
 
-class _In(str, enum.Enum):
+class _In(enum.StrEnum):
     query = "query"
     header = "header"
     path = "path"
@@ -480,6 +487,9 @@ def encode_parameter(
     in_: str,
     schema_: Union["SchemaType", "ReferenceType"],
 ) -> str | bytes:
+    if isinstance(value, bytes):
+        # a file - the body's model validated it, no style applies to octets
+        return value
     p = Parameter.model_validate(
         {"name": name, "style": style, "explode": explode, "allowReserved": allowReserved, "in": in_, "schema": None}
     )

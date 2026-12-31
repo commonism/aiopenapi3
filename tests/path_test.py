@@ -501,6 +501,19 @@ def test_paths_parameter_format_string(in_, format_, value, expected):
     assert p._encode("a", {"v": value}) == {"a": f"v,{expected}"}
 
 
+def test_paths_parameter_format_binary(httpx2_mock, with_paths_parameter_format_binary):
+    httpx2_mock.add_response(status_code=204)
+    api = OpenAPI(URLBASE, with_paths_parameter_format_binary, session_factory=httpx2.Client)
+    api._.path(parameters={"p": b"\xff\x00", "a": [b"\xff", b"b"]})
+    assert httpx2_mock.get_requests()[-1].url.raw_path == b"/api/path/%FF%00/%FF,b"
+
+    # a str is bytes after validation as well
+    for name, location in (("q", "query"), ("h", "header"), ("c", "cookie"), ("qa", "query")):
+        for value in (b"ab", "ab"):
+            with pytest.raises(NotImplementedError, match=f"^{location} parameter {name}: format: binary is supported"):
+                api._.other(parameters={name: [value] if name == "qa" else value})
+
+
 def test_paths_parameter_cookie_form(httpx2_mock, with_paths_parameter_cookie_form):
     httpx2_mock.add_response(status_code=204)
     api = OpenAPI(URLBASE, with_paths_parameter_cookie_form, session_factory=httpx2.Client)
