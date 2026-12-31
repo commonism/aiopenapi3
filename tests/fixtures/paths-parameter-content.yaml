@@ -1,0 +1,59 @@
+openapi: 3.1.0
+info:
+  title: ''
+  version: 0.0.0
+servers:
+  - url: http://127.0.0.1/api
+
+components:
+  schemas:
+    Point:
+      type: object
+      properties:
+        lat:
+          type: integer
+        long:
+          type: integer
+  parameters:
+    query:
+      name: q
+      in: query
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Point"
+    header:
+      name: X-Point
+      in: header
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Point"
+    cookie:
+      name: c
+      in: cookie
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Point"
+    path:
+      name: p
+      in: path
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Point"
+
+paths:
+  /content/{p}:
+    get:
+      operationId: content
+      parameters:
+        - $ref: "#/components/parameters/query"
+        - $ref: "#/components/parameters/header"
+        - $ref: "#/components/parameters/cookie"
+        - $ref: "#/components/parameters/path"
+      responses:
+        "204":
+          description: ''
