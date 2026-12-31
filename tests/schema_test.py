@@ -860,6 +860,8 @@ def test_schema_date_time_local():
     assert v.model_dump_json() == '{"dt":"2026-08-29T15:04:22","t":"15:04:22"}'
     with pytest.raises(ValidationError, match="timezone_naive"):
         T(dt="2026-08-29T15:04:22Z")
+    with pytest.raises(ValidationError, match="timezone_naive"):
+        T(dt="2026-08-29T15:04:22", t="15:04:22+01:00")
 
 
 def test_schema_date_time_offset():
@@ -891,6 +893,15 @@ def test_schema_discriminated_union_mapping_missing(with_schema_discriminated_un
     api = OpenAPI("/", with_schema_discriminated_union_mapping_missing)
     Pet = api.components.schemas["Pet"].get_type()
     assert isinstance(Pet.model_validate({"kind": "Dog"}).root, api.components.schemas["Dog"].get_type())
+
+
+def test_schema_time_offset():
+    import aiopenapi3.v31
+
+    T = aiopenapi3.v31.Schema.model_validate({"type": "string", "format": "time"}).get_type()
+    assert T.model_validate("15:04:22+01:00").model_dump_json() == '"15:04:22+01:00"'
+    with pytest.raises(ValidationError, match="timezone_aware"):
+        T.model_validate("15:04:22")
 
 
 def test_schema_title_name_collision(with_schema_title_name_collision):
