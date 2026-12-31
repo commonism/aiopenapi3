@@ -95,8 +95,7 @@ class _ParameterCodec:
 
         if self.schema_ is None and in_ in frozenset(["query", "header", "cookie", "path", "headers_"]):
             # content - the value is a application/json document, no style applies
-            data = value.model_dump(mode="json", exclude_unset=True) if isinstance(value, BaseModel) else value
-            document = json.dumps(pydantic_core.to_jsonable_python(data), separators=(",", ":"))
+            document = self._json_document(value)
             if in_ == "path":
                 document = ParameterBase_._encode_path_param(document)
             return {name: document}
@@ -122,6 +121,12 @@ class _ParameterCodec:
                 }
 
         return self._encode_value(name, type_, value, schema, explode, style)
+
+    @staticmethod
+    def _json_document(value: Any) -> str:
+        """the compact application/json document of a parameter value"""
+        data = value.model_dump(mode="json", exclude_unset=True) if isinstance(value, BaseModel) else value
+        return json.dumps(pydantic_core.to_jsonable_python(data), separators=(",", ":"))
 
     def _encode_value(
         self, name: str, type_: str, value: Any, schema: "v3xSchemaType", explode: bool, style: str
@@ -341,7 +346,9 @@ class _ParameterCodec:
             from .formdata import parameters_from_urlencoded
 
             values = parameters_from_urlencoded(value, media)
-        else:  # ct == "application/json":
+        elif ct == "application/json":
+            values[self._json_document(value)] = None
+        else:
             if isinstance(value, BaseModel):
                 values[value.model_dump_json()] = None
             elif isinstance(value, str):

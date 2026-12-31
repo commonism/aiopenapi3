@@ -780,6 +780,11 @@ def test_paths_parameter_querystring(httpx2_mock, with_paths_parameter_querystri
     assert querymatch(req.url.query.decode(), ex.serializedValue)
     assert req.url.query.decode() == ex.serializedValue + "="
 
+    # json, not a model
+    api._.jsonarray(parameters={"jsonarray": ["a", "b c"]})
+    req = httpx2_mock.get_requests()[-1]
+    assert list(req.url.params.keys()) == ['["a","b c"]']
+
     # selector
     param = api._.selector.parameters[0]._target
     t = (c := param.content["application/jsonpath"]).schema_.get_type()
