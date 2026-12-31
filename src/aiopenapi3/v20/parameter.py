@@ -2,6 +2,7 @@ import enum
 import io
 from typing import Any, ClassVar, Optional
 
+import pydantic_core
 from pydantic import Field
 
 from ..base import ObjectExtended, ParameterBase
@@ -31,6 +32,10 @@ class _ParameterCodec:
             raise ParameterFormatError(self)
 
     def _encode(self, name, value):
+        if self.type != "file" and not isinstance(value, bytes):
+            # like a JSON body - RFC 3339 date-time, str for uuid
+            value = pydantic_core.to_jsonable_python(value)
+
         if self.in_ == "path":
             if self.type == "array":
                 value = [self._encode_path_param(v) for v in value]
