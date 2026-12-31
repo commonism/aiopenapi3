@@ -1,0 +1,29 @@
+swagger: "2.0"
+info:
+  title: with referenced responses
+  version: 0.0.0
+host: example.org
+schemes: [https]
+produces: [application/json]
+
+responses:
+  ok:
+    description: ''
+    schema:
+      type: string
+
+paths:
+  /a:
+    get:
+      operationId: a
+      responses: &responses
+        "200":
+          $ref: '#/responses/ok'
+        default:
+          description: ''
+          schema:
+            type: integer
+  /b:
+    get:
+      # without operationId
+      responses: *responses
