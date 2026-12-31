@@ -1,5 +1,8 @@
+import copy
+import datetime
 import io
 import urllib
+import urllib.parse
 import uuid
 
 import httpx2
@@ -18,6 +21,32 @@ def test_paths_parameter_collection_default_v20(httpx2_mock, with_paths_paramete
     api = OpenAPI("https://example.org/", with_paths_parameter_format_string_v20, session_factory=httpx2.Client)
     api._.format(parameters={"p": "x", "a": ["x", "y"]})
     assert httpx2_mock.get_requests()[-1].url.params["a"] == "x,y"
+
+
+@pytest.mark.parametrize(
+    "format_, value, expected",
+    [
+        ("date-time", datetime.datetime(2026, 12, 30, 12, tzinfo=datetime.UTC), "2026-12-30T12:00:00Z"),
+        ("date", datetime.date(2026, 12, 30), "2026-12-30"),
+        ("uuid", uuid.UUID(int=1), "00000000-0000-0000-0000-000000000001"),
+    ],
+)
+def test_paths_parameter_format_string_v20(
+    httpx2_mock, with_paths_parameter_format_string_v20, format_, value, expected
+):
+    spec = copy.deepcopy(with_paths_parameter_format_string_v20)
+    for parameter in spec["paths"]["/format/{p}"]["get"]["parameters"]:
+        (parameter.get("items") or parameter)["format"] = format_
+
+    httpx2_mock.add_response(status_code=204)
+    api = OpenAPI("https://example.org/", spec, session_factory=httpx2.Client)
+    api._.format(parameters={"p": value, "q": value, "h": value, "a": [value, value]})
+
+    request = httpx2_mock.get_requests()[-1]
+    assert request.url.raw_path.decode().partition("?")[0] == "/format/" + urllib.parse.quote(expected, safe="")
+    assert request.url.params["q"] == expected
+    assert request.headers["h"] == expected
+    assert request.url.params["a"] == f"{expected},{expected}"
 
 
 def test_paths_v20_parameter_reference(httpx2_mock, with_paths_parameter_reference_v20):
