@@ -238,6 +238,11 @@ def with_parsing_host_missing_v20():
 
 
 @pytest.fixture
+def with_parsing_version_missing():
+    yield _get_parsed_yaml("parsing-version-missing.yaml")
+
+
+@pytest.fixture
 def with_parsing_paths_parameter_content_reference(openapi_version):
     yield _get_parsed_yaml("parsing-paths-parameter-content-reference.yaml", openapi_version)
 
@@ -599,6 +604,11 @@ def with_paths_response_error_vXX(request):
 @pytest.fixture
 def with_schema_ref_nesting():
     yield _get_parsed_yaml("schema-ref-nesting.yaml")
+
+
+@pytest.fixture
+def with_schema_ref_unresolved():
+    yield _get_parsed_yaml("schema-ref-unresolved.yaml")
 
 
 @pytest.fixture
