@@ -480,6 +480,7 @@ def test_paths_parameter_cookie_array():
         ("date", datetime.date(2026, 12, 30), "2026-12-30"),
         ("duration", datetime.timedelta(hours=1, minutes=30), "PT1H30M"),
         ("uuid", uuid.UUID(int=1), "00000000-0000-0000-0000-000000000001"),
+        ("byte", "YWI=", "YWI="),
         ("date-time-local", datetime.datetime(2026, 12, 30, 12), "2026-12-30T12:00:00"),
         ("time-local", datetime.time(12, 30), "12:30:00"),
     ],

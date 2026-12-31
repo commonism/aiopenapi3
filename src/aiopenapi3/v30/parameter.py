@@ -9,7 +9,7 @@ from typing import Any, Literal, Union, cast
 
 import more_itertools
 import pydantic_core
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, RootModel, model_validator
 
 from ..base import ObjectExtended, ReferenceBase
 from ..base import ParameterBase as ParameterBase_
@@ -103,7 +103,11 @@ class _ParameterCodec:
 
     def _encode(self, name: str, value: Any) -> dict[str, Any]:
         schema, style, explode, in_ = self._codec()
-        value = schema.model(value)
+        # not schema.model(), which returns a RootModel's root - the RootModel's model_dump() below
+        # serializes the value as its type does, base64 for format: byte
+        model = schema.get_type().model_validate(value)
+        # Any, as SchemaBase.model returns it
+        value = cast(Any, model.root if isinstance(model, RootModel) else model)
         if isinstance(value, BaseModel):
             type_ = "object"
         elif (t := type(value)) in (
@@ -132,8 +136,9 @@ class _ParameterCodec:
             raise NotImplementedError(f"cookie parameter {name}: arrays require explode: false")
 
         if not isinstance(value, (BaseModel, bytes)):
-            # like a JSON body - RFC 3339 date-time, ISO 8601 duration, str for uuid
-            value = pydantic_core.to_jsonable_python(value)
+            # the type's serialization, like a JSON body - RFC 3339 date-time, ISO 8601 duration, base64 for byte
+            # a RootModel dumps its root - any JSON value, not a dict
+            value = cast(Any, model.model_dump(mode="json"))
 
         if in_ == "path":
             if type_ == "string":
