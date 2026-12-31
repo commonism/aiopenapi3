@@ -261,6 +261,11 @@ def with_paths_parameter_format_v20():
 
 
 @pytest.fixture
+def with_paths_parameter_cookie_form(openapi_version):
+    yield _get_parsed_yaml("paths-parameter-cookie-form.yaml", openapi_version)
+
+
+@pytest.fixture
 def with_paths_parameter_content(openapi_version):
     yield _get_parsed_yaml("paths-parameter-content.yaml", openapi_version)
 

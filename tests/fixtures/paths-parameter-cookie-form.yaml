@@ -1,0 +1,27 @@
+openapi: 3.1.0
+info:
+  title: form style object cookies
+  version: 0.0.0
+servers:
+  - url: http://127.0.0.1/api
+
+paths:
+  /cookie:
+    get:
+      operationId: cookie
+      parameters:
+        - name: object
+          in: cookie
+          schema:
+            type: object
+            properties:
+              s:
+                type: string
+              i:
+                type: integer
+              b:
+                type: boolean
+              n: {}
+      responses:
+        "204":
+          description: ''

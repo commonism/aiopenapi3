@@ -500,6 +500,14 @@ def test_paths_parameter_format_string(in_, format_, value, expected):
     assert p._encode("a", {"v": value}) == {"a": f"v,{expected}"}
 
 
+def test_paths_parameter_cookie_form(httpx2_mock, with_paths_parameter_cookie_form):
+    httpx2_mock.add_response(status_code=204)
+    api = OpenAPI(URLBASE, with_paths_parameter_cookie_form, session_factory=httpx2.Client)
+    api._.cookie(parameters={"object": {"s": "x", "i": 150, "b": True, "n": None}})
+    cookies = httpx2_mock.get_requests()[-1].headers["Cookie"].split("; ")
+    assert sorted(cookies) == ["b=true", "i=150", "n=", "s=x"]
+
+
 def test_paths_parameter_content(httpx2_mock, with_paths_parameter_content):
     httpx2_mock.add_response(status_code=204)
     api = OpenAPI(URLBASE, with_paths_parameter_content, session_factory=httpx2.Client)
