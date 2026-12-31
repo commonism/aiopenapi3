@@ -2,6 +2,7 @@ import datetime
 from pathlib import Path
 
 import httpx2
+import pytest
 import yarl
 
 from aiopenapi3 import FileSystemLoader, OpenAPI
@@ -95,3 +96,11 @@ def test_Plugins(httpx2_mock, with_plugin_base):
     assert item.weight is None  # default does not apply as it it unsed
     assert item.color == "red"  # default does not apply
     assert item.created == datetime.datetime.fromtimestamp(4711, tz=datetime.UTC)
+
+
+def test_Plugins_reuse(petstore_expanded):
+    # a Plugin belongs to a single api
+    plugins = [OnMessage()]
+    OpenAPI("/", petstore_expanded, plugins=plugins)
+    with pytest.raises(ValueError, match="api is already set"):
+        OpenAPI("/", petstore_expanded, plugins=plugins)
