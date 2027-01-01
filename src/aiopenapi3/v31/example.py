@@ -10,7 +10,7 @@ class Example(ObjectExtended):
     A `Example Object`_ holds a reusable set of different aspects of the OAS
     spec.
 
-    .. _Example Object: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#example-object
+    .. _Example Object: https://spec.openapis.org/oas/v3.1.0.html#example-object
     """
 
     summary: str | None = Field(default=None)

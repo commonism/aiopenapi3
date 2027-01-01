@@ -13,7 +13,7 @@ class Response(ObjectExtended):
     """
     Describes a single response from an API Operation.
 
-    .. _Response Object: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#response-object
+    .. _Response Object: https://spec.openapis.org/oas/v2.0.html#response-object
     """
 
     description: str = Field(...)
@@ -26,7 +26,7 @@ class Operation(ObjectExtended, OperationBase):
     """
     An Operation object as defined `here`_
 
-    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#operation-object
+    .. _here: https://spec.openapis.org/oas/v2.0.html#operation-object
     """
 
     tags: list[str] | None = Field(default=None)
@@ -48,7 +48,7 @@ class PathItem(ObjectExtended, PathItemBase):
     A Path Item, as defined `here`_.
     Describes the operations available on a single path.
 
-    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#path-item-object
+    .. _here: https://spec.openapis.org/oas/v2.0.html#path-item-object
     """
 
     ref: str | None = Field(default=None, alias="$ref")

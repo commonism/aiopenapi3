@@ -263,7 +263,7 @@ class Request(RequestBase):
             required = {x[0].lower(): x[1] for x in expected_response.headers.items()}
             """
             Swagger 2.0 does not have optional header - all defined headers are required
-            https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#header-object
+            https://spec.openapis.org/oas/v2.0.html#header-object
             """
             available = frozenset(result.headers.keys())
             if missing := (required.keys() - available):

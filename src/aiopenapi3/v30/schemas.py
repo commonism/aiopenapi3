@@ -10,7 +10,7 @@ from .xml import XML
 class Discriminator(ObjectExtended, DiscriminatorBase):
     """
 
-    .. here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#discriminator-object
+    .. here: https://spec.openapis.org/oas/v3.0.3.html#discriminator-object
     """
 
     propertyName: str = Field(...)
@@ -21,7 +21,7 @@ class Schema(ObjectExtended, SchemaBase):
     """
     The `Schema Object`_ allows the definition of input and output data types.
 
-    .. _Schema Object: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#schema-object
+    .. _Schema Object: https://spec.openapis.org/oas/v3.0.3.html#schema-object
     """
 
     title: str | None = Field(default=None)

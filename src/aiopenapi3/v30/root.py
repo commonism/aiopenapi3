@@ -17,7 +17,7 @@ class Root(ObjectExtended, RootBase):
     This class represents the root of the OpenAPI schema document, as defined
     in `the spec`_
 
-    .. _the spec: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#openapi-object
+    .. _the spec: https://spec.openapis.org/oas/v3.0.3.html#openapi-object
     """
 
     openapi: str = Field(...)

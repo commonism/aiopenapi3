@@ -13,7 +13,7 @@ class Encoding(ObjectExtended):
     """
     A single encoding definition applied to a single schema property.
 
-    .. _Encoding: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#encoding-object
+    .. _Encoding: https://spec.openapis.org/oas/v3.1.0.html#encoding-object
     """
 
     contentType: str | None = Field(default=None)
@@ -28,7 +28,7 @@ class MediaType(ObjectExtended):
     A `MediaType`_ object provides schema and examples for the media type identified
     by its key.  These are used in a RequestBody object.
 
-    .. _MediaType: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#media-type-object
+    .. _MediaType: https://spec.openapis.org/oas/v3.1.0.html#media-type-object
     """
 
     schema_: Schema | None = Field(default=None, alias="schema")

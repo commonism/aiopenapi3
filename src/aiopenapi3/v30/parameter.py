@@ -271,7 +271,7 @@ class _ParameterCodec:
         self, name: str, type_: str, value: Any, schema: "v3xSchemaType", explode: bool
     ) -> dict[str, Any]:
         """
-        https://spec.openapis.org/oas/v3.1.0#style-examples
+        https://spec.openapis.org/oas/v3.1.0.html#style-examples
 
         3.2.8.  Form-Style Query Expansion: {?var}
         3.2.9.  Form-Style Query Continuation: {&var}
@@ -455,7 +455,7 @@ class ParameterBase(ObjectExtended, ParameterBase_):
     """
     A `Parameter Object`_ defines a single operation parameter.
 
-    .. _Parameter Object: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#parameter-object
+    .. _Parameter Object: https://spec.openapis.org/oas/v3.0.3.html#parameter-object
     """
 
     description: str | None = Field(default=None)
@@ -521,7 +521,7 @@ def encode_parameter(
 class Header(ParameterBase, _HeaderCodec):
     """
 
-    .. _HeaderObject: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#header-object
+    .. _HeaderObject: https://spec.openapis.org/oas/v3.0.3.html#header-object
     """
 
     style: Literal["simple"] | None = Field(default=None)
