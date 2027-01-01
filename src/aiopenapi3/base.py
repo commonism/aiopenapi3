@@ -37,7 +37,7 @@ class ObjectExtended(ObjectBase):
     def validate_ObjectExtended_extensions(cls, values):
         """
         FIXME
-        https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#specification-extensions
+        https://spec.openapis.org/oas/v3.0.3.html#specification-extensions
         :param values:
         :return: values
         """

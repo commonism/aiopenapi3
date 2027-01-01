@@ -10,7 +10,7 @@ class OAuthFlow(ObjectExtended):
     """
     Configuration details for a supported OAuth Flow
 
-    .. here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#oauth-flow-object
+    .. here: https://spec.openapis.org/oas/v3.1.0.html#oauth-flow-object
     """
 
     authorizationUrl: str | None = Field(default=None)
@@ -23,7 +23,7 @@ class OAuthFlows(ObjectExtended):
     """
     Allows configuration of the supported OAuth Flows.
 
-    .. here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#oauth-flows-object
+    .. here: https://spec.openapis.org/oas/v3.1.0.html#oauth-flows-object
     """
 
     implicit: OAuthFlow | None = Field(default=None)
@@ -86,7 +86,7 @@ class SecurityScheme(
     """
     A `Security Scheme`_ defines a security scheme that can be used by the operations.
 
-    .. _Security Scheme: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#security-scheme-object
+    .. _Security Scheme: https://spec.openapis.org/oas/v3.1.0.html#security-scheme-object
     """
 
 
@@ -94,5 +94,5 @@ class SecurityRequirement(RootModel[dict[str, list[str]]]):
     """
     A `SecurityRequirement`_ object describes security schemes for API access.
 
-    .. _SecurityRequirement: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#security-requirement-object
+    .. _SecurityRequirement: https://spec.openapis.org/oas/v3.1.0.html#security-requirement-object
     """

@@ -472,7 +472,7 @@ class Model:  # (BaseModel):
             """
             An additional primitive data type "file" is used by the Parameter Object and the Response Object to set the parameter type or the response as being a file.
 
-            https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#data-types
+            https://spec.openapis.org/oas/v2.0.html#data-types
 
             type:string format:binary is bytes in pydantic validation
             """

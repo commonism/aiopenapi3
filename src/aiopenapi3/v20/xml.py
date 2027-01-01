@@ -7,7 +7,7 @@ class XML(ObjectExtended):
     """
     A metadata object that allows for more fine-tuned XML model definitions.
 
-    https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#xml-object
+    https://spec.openapis.org/oas/v2.0.html#xml-object
     """
 
     name: str | None = Field(default=None)

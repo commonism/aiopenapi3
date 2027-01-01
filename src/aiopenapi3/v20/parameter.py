@@ -64,7 +64,7 @@ class _ParameterCodec:
 
 class Items(ObjectExtended, _ParameterCodec):
     """
-    https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#items-object
+    https://spec.openapis.org/oas/v2.0.html#items-object
     """
 
     type: str = Field(...)
@@ -108,7 +108,7 @@ class Parameter(ObjectExtended, _ParameterCodec, ParameterBase):
     """
     Describes a single operation parameter.
 
-    .. _Parameter Object: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#parameter-object
+    .. _Parameter Object: https://spec.openapis.org/oas/v2.0.html#parameter-object
     """
 
     name: str = Field()
@@ -142,7 +142,7 @@ class Parameter(ObjectExtended, _ParameterCodec, ParameterBase):
 
 class Header(ObjectExtended, _ParameterCodec):
     """
-    https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#header-object
+    https://spec.openapis.org/oas/v2.0.html#header-object
     """
 
     description: str | None = Field(default=None)

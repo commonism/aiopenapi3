@@ -8,7 +8,7 @@ class Tag(ObjectExtended):
     """
     Allows adding meta data to a single tag that is used by the Operation Object. It is not mandatory to have a Tag Object per tag used there.
 
-    .. _Tag Object: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#tag-object
+    .. _Tag Object: https://spec.openapis.org/oas/v2.0.html#tag-object
     """
 
     name: str = Field(...)

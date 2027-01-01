@@ -6,7 +6,7 @@ from .general import ObjectExtended
 class XML(ObjectExtended):
     """
 
-    .. XML Object: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#xml-object
+    .. XML Object: https://spec.openapis.org/oas/v3.0.3.html#xml-object
     """
 
     name: str | None = Field(default=None)

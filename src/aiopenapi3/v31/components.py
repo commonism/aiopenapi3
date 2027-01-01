@@ -14,7 +14,7 @@ class Components(ObjectExtended):
     A `Components Object`_ holds a reusable set of different aspects of the OAS
     spec.
 
-    .. _Components Object: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#components-object
+    .. _Components Object: https://spec.openapis.org/oas/v3.1.0.html#components-object
     """
 
     schemas: dict[str, Schema] = Field(default_factory=dict)

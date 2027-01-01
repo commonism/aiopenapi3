@@ -7,7 +7,7 @@ class Contact(ObjectExtended):
     """
     Contact object belonging to an Info object, as described `here`_
 
-    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#contact-object
+    .. _here: https://spec.openapis.org/oas/v3.0.3.html#contact-object
     """
 
     email: str | None = Field(default=None)
@@ -19,7 +19,7 @@ class License(ObjectExtended):
     """
     License object belonging to an Info object, as described `here`_
 
-    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#license-object
+    .. _here: https://spec.openapis.org/oas/v3.0.3.html#license-object
     """
 
     name: str = Field(...)
@@ -30,7 +30,7 @@ class Info(ObjectExtended):
     """
     An OpenAPI Info object, as defined in `the spec`_.
 
-    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#info-object
+    .. _here: https://spec.openapis.org/oas/v3.0.3.html#info-object
     """
 
     title: str = Field(...)

@@ -9,7 +9,7 @@ from .xml import XML
 class Discriminator(ObjectExtended, DiscriminatorBase):
     """
 
-    .. here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#discriminator-object
+    .. here: https://spec.openapis.org/oas/v3.1.0.html#discriminator-object
     """
 
     propertyName: str = Field(...)

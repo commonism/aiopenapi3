@@ -14,7 +14,7 @@ class RequestBody(ObjectExtended):
     """
     A `RequestBody`_ object describes a single request body.
 
-    .. _RequestBody: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#request-body-object
+    .. _RequestBody: https://spec.openapis.org/oas/v3.0.3.html#request-body-object
     """
 
     description: str | None = Field(default=None)
@@ -26,7 +26,7 @@ class Link(ObjectExtended):
     """
     A `Link Object`_ describes a single Link from an API Operation Response to an API Operation Request
 
-    .. _Link Object: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#link-object
+    .. _Link Object: https://spec.openapis.org/oas/v3.0.3.html#link-object
     """
 
     operationRef: str | None = Field(default=None)
@@ -52,7 +52,7 @@ class Response(ObjectExtended):
     A `Response Object`_ describes a single response from an API Operation,
     including design-time, static links to operations based on the response.
 
-    .. _Response Object: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#response-object
+    .. _Response Object: https://spec.openapis.org/oas/v3.0.3.html#response-object
     """
 
     description: str = Field(...)
@@ -65,7 +65,7 @@ class Operation(ObjectExtended, OperationBase):
     """
     An Operation object as defined `here`_
 
-    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#operation-object
+    .. _here: https://spec.openapis.org/oas/v3.0.3.html#operation-object
     """
 
     tags: list[str] | None = Field(default=None)
@@ -87,7 +87,7 @@ class PathItem(ObjectExtended, PathItemBase):
     A Path Item, as defined `here`_.
     Describes the operations available on a single path.
 
-    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#path-item-object
+    .. _here: https://spec.openapis.org/oas/v3.0.3.html#path-item-object
     """
 
     ref: str | None = Field(default=None, alias="$ref")
@@ -125,7 +125,7 @@ class Callback(RootModel):
     """
     A map of possible out-of band callbacks related to the parent operation.
 
-    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#callback-object
+    .. _here: https://spec.openapis.org/oas/v3.0.3.html#callback-object
 
     This object MAY be extended with Specification Extensions.
     """
@@ -137,7 +137,7 @@ class RuntimeExpression(RootModel):
     """
 
 
-    .. Runtime Expression: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#runtime-expressions
+    .. Runtime Expression: https://spec.openapis.org/oas/v3.0.3.html#runtime-expressions
     """
 
     root: str

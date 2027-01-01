@@ -40,7 +40,7 @@ class SecurityScheme(
     """
     Allows the definition of a security scheme that can be used by the operations.
 
-    https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#security-scheme-object
+    https://spec.openapis.org/oas/v2.0.html#security-scheme-object
     """
 
 
@@ -48,7 +48,7 @@ class SecurityRequirement(RootModel):
     """
     Lists the required security schemes to execute this operation.
 
-    https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#security-requirement-object
+    https://spec.openapis.org/oas/v2.0.html#security-requirement-object
     """
 
     root: dict[str, list[str]]

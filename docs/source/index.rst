@@ -36,8 +36,8 @@ While aiopenapi3 supports some of the more exotic features of the Swagger/OpenAP
 * multi file description documents
 * recursive schemas
 * additionalProperties mixed with properties
-* `additionalProperties <https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#model-with-mapdictionary-properties>`_
-* `Discriminator/Polymorphism <https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#models-with-polymorphism-support>`_
+* `additionalProperties <https://spec.openapis.org/oas/v3.1.0.html#model-with-map-dictionary-properties>`_
+* `Discriminator/Polymorphism <https://spec.openapis.org/oas/v3.0.3.html#models-with-polymorphism-support>`_
 * :doc:`plugin interface </plugin>` to mangle description documents and messages
 * :ref:`api:Parameter Encoding`
 * :ref:`advanced:Forms`

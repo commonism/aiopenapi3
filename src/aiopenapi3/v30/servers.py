@@ -9,7 +9,7 @@ class ServerVariable(ObjectExtended):
     """
     A ServerVariable object as defined `here`_.
 
-    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#server-variable-object
+    .. _here: https://spec.openapis.org/oas/v3.0.3.html#server-variable-object
     """
 
     enum: list[str] | None = Field(default=None)
@@ -28,7 +28,7 @@ class Server(ObjectExtended):
     """
     The Server object, as described `here`_
 
-    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#server-object
+    .. _here: https://spec.openapis.org/oas/v3.0.3.html#server-object
     """
 
     url: str = Field(...)

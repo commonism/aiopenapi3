@@ -315,7 +315,7 @@ class Request(RequestBase):
         assigns the parameters provided to the header/path/cookie …
 
         FIXME: handle parameter location
-          https://spec.openapis.org/oas/v3.0.3#parameter-object
+          https://spec.openapis.org/oas/v3.0.3.html#parameter-object
           A unique parameter is defined by a combination of a name and location.
         """
 
@@ -431,7 +431,7 @@ class Request(RequestBase):
         elif (ct := "multipart/form-data") in self.operation.requestBody.content:
             """
             https://swagger.io/docs/specification/describing-request-body/multipart-requests/
-            https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#media-type-object
+            https://spec.openapis.org/oas/v3.1.0.html#media-type-object
             """
             media: v3xMediaTypeType = self.operation.requestBody.content[ct]
             if media.schema_ and isinstance(data_, media.schema_.get_type()):
@@ -582,7 +582,7 @@ class Request(RequestBase):
     ) -> tuple[str, "v3xMediaTypeType"]:
         if content_type:
             """
-            https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#response-object
+            https://spec.openapis.org/oas/v3.0.3.html#response-object
             The key is a media type or media type range
             https://datatracker.ietf.org/doc/html/rfc7231#appendix-D
             media-range = ( "*/*" / ( type "/*" ) / ( type "/" subtype ) ) *( OWS ";" OWS parameter )

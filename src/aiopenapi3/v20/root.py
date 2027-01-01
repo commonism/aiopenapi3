@@ -14,7 +14,7 @@ class Root(ObjectExtended, RootBase):
     """
     This is the root document object for the API specification.
 
-    https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#swagger-object
+    https://spec.openapis.org/oas/v2.0.html#swagger-object
     """
 
     swagger: str = Field(...)
