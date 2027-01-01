@@ -140,6 +140,8 @@ class _ParameterCodec:
             # the type's serialization, like a JSON body - RFC 3339 date-time, ISO 8601 duration, base64 for byte
             # a RootModel dumps its root - any JSON value, not a dict
             value = cast(Any, model.model_dump(mode="json"))
+            if type_ == "array":
+                value = [self._form_member(v) for v in value]
 
         if in_ == "path":
             if type_ == "string":
@@ -147,7 +149,7 @@ class _ParameterCodec:
             elif type_ == "array":
                 value = [ParameterBase_._encode_path_param(v) for v in value]
             elif type_ == "object":
-                values = value if isinstance(value, dict) else value.model_dump(mode="json", exclude_unset=True)
+                values = self._members(value)
                 value = {
                     ParameterBase_._encode_path_param(k): ParameterBase_._encode_path_param(v)
                     for k, v in values.items()
@@ -191,7 +193,7 @@ class _ParameterCodec:
                 # ;color=blue;color=black;color=brown
                 value = "".join([f";{name}={v}" for v in value])
         elif type_ == "object":
-            values = value if isinstance(value, dict) else value.model_dump(mode="json", exclude_unset=True)
+            values = self._members(value)
             if explode is False:
                 # ;color=R,100,G,200,B,150
                 value = f";{name}={','.join(f'{k},{v}' for k, v in values.items())}"
@@ -221,7 +223,7 @@ class _ParameterCodec:
             # .blue.black.brown
             value = "." + ".".join(value)
         elif type_ == "object":
-            values = value if isinstance(value, dict) else value.model_dump(mode="json", exclude_unset=True)
+            values = self._members(value)
             if explode:
                 # .R=100.G=200.B=150
                 value = ".".join([f"{k}={v}" for k, v in values.items()])
@@ -235,7 +237,7 @@ class _ParameterCodec:
 
     @staticmethod
     def _form_member(value: Any) -> Any:
-        """an object member, formatted like a form-style scalar"""
+        """an array item or object member, formatted like a form-style scalar - true/false, empty for null"""
         if isinstance(value, bool):
             return json.dumps(value)
         if value is None:
@@ -243,6 +245,12 @@ class _ParameterCodec:
         if isinstance(value, (int, float)):
             return str(value)
         return value
+
+    @classmethod
+    def _members(cls, value: Any) -> dict[str, Any]:
+        """the members of an object, formatted like form-style scalars"""
+        values = value if isinstance(value, dict) else value.model_dump(mode="json", exclude_unset=True)
+        return {k: cls._form_member(v) for k, v in values.items()}
 
     # v3.2+ - form with RFC 6265 syntax and no percent-encoding, as httpx2 sends cookies anyway
     def _encode__cookie(
@@ -281,15 +289,15 @@ class _ParameterCodec:
                 pass
             return {name: value}
         elif type_ == "object":
-            values = value if isinstance(value, dict) else value.model_dump(mode="json", exclude_unset=True)
+            values = self._members(value)
 
             if explode is False:
                 # color=R,100,G,200,B,150
                 value = ",".join([f"{k},{v}" for k, v in values.items()])
                 return {name: value}
             else:
-                # R=100&G=200&B=150 - a cookie value has to be a str
-                return {k: self._form_member(v) for k, v in values.items()}
+                # R=100&G=200&B=150
+                return values
         else:
             raise ValueError(type_)
 
@@ -316,7 +324,7 @@ class _ParameterCodec:
             value = ",".join(map(str, value))
             return {name: value}
         elif type_ == "object":
-            values = value if isinstance(value, dict) else value.model_dump(mode="json", exclude_unset=True)
+            values = self._members(value)
             if explode is False:
                 # R,100,G,200,B,150
                 value = ",".join([f"{k},{v}" for k, v in values.items()])
@@ -352,7 +360,7 @@ class _ParameterCodec:
         if type_ == "array":
             value = sep.join(map(str, value))
         elif type_ == "object":
-            values = value if isinstance(value, dict) else value.model_dump(mode="json", exclude_unset=True)
+            values = self._members(value)
             value = sep.join([f"{k}{sep}{v}" for k, v in values.items()])
         else:
             raise ValueError(type_)
