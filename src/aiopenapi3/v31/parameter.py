@@ -1,18 +1,17 @@
 import enum
 import typing
-from typing import Any, Literal, Union, cast
+from typing import Any, Literal, Union
 
 from pydantic import Field
 
 from ..base import ObjectExtended
 from ..base import ParameterBase as _ParameterBase
-from ..v30.parameter import _ParameterCodec
+from ..v30.parameter import _HeaderCodec, _ParameterCodec
 from .example import Example
 from .general import Reference
 from .schemas import Schema
 
 if typing.TYPE_CHECKING:
-    from .._types import v3xSchemaType
     from .paths import MediaType
 
 
@@ -52,21 +51,10 @@ class Parameter(ParameterBase, _ParameterCodec):
     in_: _In = Field(alias="in")
 
 
-class Header(ParameterBase, _ParameterCodec):
+class Header(ParameterBase, _HeaderCodec):
     """
 
     .. _HeaderObject: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#headerObject
     """
 
     style: Literal["simple"] | None = Field(default=None)
-
-    def _codec(self) -> tuple["v3xSchemaType", str, bool, str | None]:
-        # a Header has either schema or content
-        if (schema := self.schema_) is None:
-            assert self.content is not None
-            media = self.content.get("application/json")
-            assert media is not None
-            schema = media.schema_
-        # a Reference proxies attribute access to its target Schema
-        # "headers_" - from a headers property (Encoding/Response Object), not a Parameter in: header
-        return cast("v3xSchemaType", schema), "simple", self.explode, "headers_"
