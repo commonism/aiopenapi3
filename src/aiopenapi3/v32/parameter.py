@@ -36,9 +36,9 @@ class ParameterBase(ObjectExtended, _ParameterBase):
 
     # 4.12.2.2 Fixed Fields for use with schema
     # 4.12.3 Style Values
-    style: Literal["matrix", "label", "form", "simple", "spaceDelimited", "pipeDelimited", "deepObject"] | None = Field(
-        default=None
-    )
+    style: (
+        Literal["matrix", "label", "form", "simple", "spaceDelimited", "pipeDelimited", "deepObject", "cookie"] | None
+    ) = Field(default=None)
     explode: bool | None = Field(default=None)
     allowReserved: bool | None = Field(default=None)
     schema_: Schema | None = Field(default=None, alias="schema")
