@@ -19,7 +19,7 @@ class ParameterBase(ObjectExtended, _ParameterBase):
     """
     A `Parameter Object`_ defines a single operation parameter.
 
-    .. _Parameter Object: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#parameterObject
+    .. _Parameter Object: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#parameter-object
     """
 
     description: str | None = Field(default=None)
@@ -54,7 +54,7 @@ class Parameter(ParameterBase, _ParameterCodec):
 class Header(ParameterBase, _HeaderCodec):
     """
 
-    .. _HeaderObject: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#headerObject
+    .. _HeaderObject: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#header-object
     """
 
     style: Literal["simple"] | None = Field(default=None)

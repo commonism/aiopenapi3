@@ -11,7 +11,7 @@ class Schema(ObjectExtended, SchemaBase):
     """
     The Schema Object allows the definition of input and output data types.
 
-    https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md##schema-object
+    https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#schema-object
     """
 
     ref: str | None = Field(default=None, alias="$ref")
