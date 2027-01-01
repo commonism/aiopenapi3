@@ -27,7 +27,16 @@ class _ParameterCodec:
         return self.SEPERATOR_VALUES[self.collectionFormat].join(map(str, values))
 
     def _encode(self, name, value):
-        if self.type != "file" and not isinstance(value, bytes):
+        # format: binary - octets, no JSON form
+        binary = isinstance(value, bytes) or (
+            isinstance(value, (list, tuple)) and any(isinstance(v, bytes) for v in value)
+        )
+        if binary and self.in_ not in ("path", "formData"):
+            # httpx2 can not send octets in query or header
+            raise NotImplementedError(
+                f"{self.in_} parameter {name}: format: binary is supported in path and formData only, use format: byte"
+            )
+        if self.type != "file" and not binary:
             # like a JSON body - RFC 3339 date-time, str for uuid
             value = pydantic_core.to_jsonable_python(value)
 
@@ -87,7 +96,7 @@ class Empty(ObjectExtended):
     pass
 
 
-class _In(str, enum.Enum):
+class _In(enum.StrEnum):
     query = "query"
     header = "header"
     path = "path"
