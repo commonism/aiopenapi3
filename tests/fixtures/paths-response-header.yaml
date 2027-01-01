@@ -53,3 +53,12 @@ paths:
                     type: integer
                   B:
                     type: string
+            X-exploded:
+              explode: true
+              schema:
+                type: object
+                properties:
+                  A:
+                    type: integer
+                  B:
+                    type: string

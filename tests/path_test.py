@@ -592,6 +592,13 @@ def test_paths_response_header(httpx2_mock, with_paths_response_header):
     assert h["X-object"].A == 1
     assert h["X-object"].B == "2"
 
+    httpx2_mock.add_response(
+        headers={"Content-Type": "application/json", "X-object": "A,1,B,2", "X-exploded": "A=1,B=2"}, json="types"
+    )
+    h, _b = api._.types(return_headers=True)
+    assert h["X-exploded"].A == 1
+    assert h["X-exploded"].B == "2"
+
 
 def test_paths_response_header_content(httpx2_mock, with_paths_response_header_content):
     httpx2_mock.add_response(headers={"X-Count": "5", "X-Object": '{"a": "b,c"}'})
