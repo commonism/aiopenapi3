@@ -79,10 +79,8 @@ class _ParameterCodec:
         # _validate_serdes_params - filled in and checked against the location
         style = self.style
         assert style is not None
-        if self.in_ == "path":
+        if self.in_ in frozenset(["path", "header"]):
             explode = self.explode or False
-        elif self.in_ == "header":
-            explode = False
         elif self.in_ == "query":
             explode = self.explode if self.explode is not None else (style == "form")
         elif self.in_ == "cookie":
