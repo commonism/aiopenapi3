@@ -382,7 +382,7 @@ class _ParameterCodec:
         if not value:
             return {}
 
-        values = value if isinstance(value, dict) else value.model_dump(mode="json")
+        values = value if isinstance(value, dict) else value.model_dump(mode="json", exclude_unset=True)
         # color[R]=100&color[G]=200&color[B]=150
 
         def _flatten_dict(data, key_):
