@@ -56,7 +56,7 @@ class _ParameterCodec:
     @model_validator(mode="before")
     @classmethod
     def _validate_serdes_params(cls, data: Any) -> Any:
-        """fill in the default style and explode, and check the style against the location"""
+        """fill in the default style and explode, check the style against the location and explode"""
         if not isinstance(data, dict):
             return data
         # a Header Object has no "in" - default to "headers_", as its codec does
@@ -70,6 +70,9 @@ class _ParameterCodec:
         if explode is None:
             # true for form and cookie, false for the other styles - and querystring
             explode = style in ("form", "cookie")
+        elif explode is True and style in ("spaceDelimited", "pipeDelimited"):
+            # undefined - the spec's style examples have n/a for both with explode: true
+            raise ValueError(f"style {style} requires explode: false")
         if (style, explode) == (data.get("style"), data.get("explode")):
             return data
         # a new dict - a Union tries the same input with its other members
@@ -358,8 +361,6 @@ class _ParameterCodec:
     def _encode__Delimited(
         self, sep: str, name: str, type_: str, value: Any, schema: "v3xSchemaType", explode: bool
     ) -> dict[str, Any]:
-        assert explode is False
-
         if value is None:
             return {}
 

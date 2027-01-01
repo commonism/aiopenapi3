@@ -81,6 +81,11 @@ def test_parsing_parameter_style(version):
     with pytest.raises(ValidationError, match="not a style of the path"):
         module.Parameter.model_validate(parameter | {"in": "path", "required": True, "style": "form"})
 
+    # spaceDelimited and pipeDelimited are defined with explode: false only
+    for style in ("spaceDelimited", "pipeDelimited"):
+        with pytest.raises(ValidationError, match=f"style {style} requires explode: false"):
+            module.Parameter.model_validate(parameter | {"style": style, "explode": True})
+
 
 def test_parsing_collection_format_v20():
     from aiopenapi3.v20.parameter import Header, Items, Parameter
