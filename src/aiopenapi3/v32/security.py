@@ -10,7 +10,7 @@ class OAuthFlow(ObjectExtended):
     """
     Configuration details for a supported OAuth Flow
 
-    .. here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#oauth-flow-object
+    .. here: https://spec.openapis.org/oas/v3.2.0.html#oauth-flow-object
     """
 
     authorizationUrl: str | None = Field(default=None)
@@ -92,7 +92,7 @@ class SecurityScheme(
     4.27 Security Scheme Object
     Defines a security scheme that can be used by the operations.
 
-    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#security-scheme-object
+    .. _here: https://spec.openapis.org/oas/v3.2.0.html#security-scheme-object
     """
 
 

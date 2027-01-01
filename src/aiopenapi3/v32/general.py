@@ -28,7 +28,7 @@ class Reference(ObjectBase, ReferenceBase):
     4.23 Reference Object
     A simple object to allow referencing other components in the OpenAPI Description, internally and externally.
 
-    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#reference-object
+    .. _here: https://spec.openapis.org/oas/v3.2.0.html#reference-object
     """
 
     ref: str = Field(alias="$ref")
