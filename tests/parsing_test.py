@@ -64,6 +64,25 @@ def test_parsing_parameter_style(version):
         module.Parameter.model_validate(parameter | {"in": "path", "required": True, "style": "form"})
 
 
+def test_parsing_collection_format_v20():
+    from aiopenapi3.v20.parameter import Header, Items, Parameter
+
+    parameter = {"name": "a", "in": "query", "type": "array", "items": {"type": "string"}}
+    assert Parameter.model_validate(parameter | {"collectionFormat": "multi"}).collectionFormat == "multi"
+    with pytest.raises(ValidationError):
+        Parameter.model_validate(parameter | {"collectionFormat": "comma"})
+    # multi is for parameters only
+    for cls in (Items, Header):
+        with pytest.raises(ValidationError):
+            cls.model_validate({"type": "string", "collectionFormat": "multi"})
+
+    # multi repeats the parameter, the others join with their separator
+    p = Parameter.model_validate(parameter | {"collectionFormat": "multi"})
+    assert p._encode("a", ["x", "y"]) == {"a": ["x", "y"]}
+    h = Header.model_validate({"type": "array", "items": {"type": "string"}, "collectionFormat": "ssv"})
+    assert h._decode("x y") == ["x", "y"]
+
+
 def test_parsing_paths_missing(with_schema_array):
     api = OpenAPI("/", with_schema_array)
     assert api.paths.paths == {}

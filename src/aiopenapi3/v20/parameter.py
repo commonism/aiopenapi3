@@ -1,12 +1,11 @@
 import enum
 import io
-from typing import Any, ClassVar, Optional
+from typing import Any, ClassVar, Literal, Optional
 
 import pydantic_core
 from pydantic import Field
 
 from ..base import ObjectExtended, ParameterBase
-from ..errors import ParameterFormatError
 from .general import Reference
 from .schemas import Schema
 
@@ -20,16 +19,12 @@ class _ParameterCodec:
     """
 
     def _encode__collection(self, values):
-        sep = self.SEPERATOR_VALUES.get(self.collectionFormat, None)
-        if sep:
-            if self.type == "array":
-                values = [self.items._encode(None, i) for i in values]
-            return sep.join(map(str, values))
-        elif self.collectionFormat == "multi":
+        if self.collectionFormat == "multi":
             # foo=value&foo=another_value
             return values
-        else:
-            raise ParameterFormatError(self)
+        if self.type == "array":
+            values = [self.items._encode(None, i) for i in values]
+        return self.SEPERATOR_VALUES[self.collectionFormat].join(map(str, values))
 
     def _encode(self, name, value):
         if self.type != "file" and not isinstance(value, bytes):
@@ -53,13 +48,9 @@ class _ParameterCodec:
 
     def _decode(self, value):
         if self.type == "array":
-            sep = _ParameterCodec.SEPERATOR_VALUES.get(self.collectionFormat, None)
-            if sep:
-                return value.split(sep)
-            else:
-                raise ValueError(self.collectionFormat)
-        else:
-            return value
+            # a Header - multi is for a Parameter only
+            return value.split(self.SEPERATOR_VALUES[self.collectionFormat])
+        return value
 
 
 class Items(ObjectExtended, _ParameterCodec):
@@ -70,7 +61,7 @@ class Items(ObjectExtended, _ParameterCodec):
     type: str = Field(...)
     format: str | None = Field(default=None)
     items: Optional["Items"] = Field(default=None)
-    collectionFormat: str = Field(default="csv")
+    collectionFormat: Literal["csv", "ssv", "tsv", "pipes"] = Field(default="csv")
     default: Any = Field(default=None)
     maximum: int | None = Field(default=None)
     exclusiveMaximum: bool | None = Field(default=None)
@@ -123,7 +114,8 @@ class Parameter(ObjectExtended, _ParameterCodec, ParameterBase):
     format: str | None = Field(default=None)
     allowEmptyValue: bool | None = Field(default=None)
     items: Items | Empty | None = Field(default=None)
-    collectionFormat: str = Field(default="csv")
+    # multi - query and formData only
+    collectionFormat: Literal["csv", "ssv", "tsv", "pipes", "multi"] = Field(default="csv")
     default: Any = Field(default=None)
     maximum: int | None = Field(default=None)
     exclusiveMaximum: bool | None = Field(default=None)
@@ -149,7 +141,7 @@ class Header(ObjectExtended, _ParameterCodec):
     type: str = Field(...)
     format: str | None = Field(default=None)
     items: Items | None = Field(default=None)
-    collectionFormat: str = Field(default="csv")
+    collectionFormat: Literal["csv", "ssv", "tsv", "pipes"] = Field(default="csv")
     default: Any = Field(default=None)
     maximum: int | None = Field(default=None)
     exclusiveMaximum: bool | None = Field(default=None)
