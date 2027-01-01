@@ -38,7 +38,8 @@ LOCATION_STYLES: dict[str, tuple[str, ...]] = {
 class _ParameterCodec:
     if typing.TYPE_CHECKING:
         # provided by the Parameter/Header classes this is mixed into
-        in_: str
+        @property
+        def in_(self) -> str: ...
 
         @property
         def style(self) -> str | None: ...
@@ -78,13 +79,18 @@ class _ParameterCodec:
         if self.in_ == "querystring":
             assert self.content is not None
             # a Reference proxies attribute access to its target Schema
-            return cast("v3xSchemaType", next(iter(self.content.values())).schema_), "querystring", False, self.in_
+            return (
+                cast("v3xSchemaType", next(iter(self.content.values())).schema_),
+                "querystring",
+                False,
+                self.in_,
+            )
 
         # _validate_serdes_params - filled in and checked against the location
         style, explode = self.style, self.explode
         assert style is not None
 
-        # a Parameter has either schema or content
+        # a Parameter or Header has either schema or content
         if (schema := self.schema_) is None:
             assert self.content is not None
             media = self.content.get("application/json")
@@ -437,6 +443,13 @@ class _ParameterCodec:
             return value
 
 
+class _HeaderCodec(_ParameterCodec):
+    @property
+    def in_(self) -> str:
+        # "headers_" - from a headers property (Encoding/Response Object), not a Parameter in: header
+        return "headers_"
+
+
 class ParameterBase(ObjectExtended, ParameterBase_):
     """
     A `Parameter Object`_ defines a single operation parameter.
@@ -504,21 +517,10 @@ def encode_parameter(
     return r
 
 
-class Header(ParameterBase, _ParameterCodec):
+class Header(ParameterBase, _HeaderCodec):
     """
 
     .. _HeaderObject: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#header-object
     """
 
     style: Literal["simple"] | None = Field(default=None)
-
-    def _codec(self) -> tuple["v3xSchemaType", str, bool, str | None]:
-        # a Header has either schema or content
-        if (schema := self.schema_) is None:
-            assert self.content is not None
-            media = self.content.get("application/json")
-            assert media is not None
-            schema = media.schema_
-        # a Reference proxies attribute access to its target Schema
-        # "headers_" - from a headers property (Encoding/Response Object), not a Parameter in: header
-        return cast("v3xSchemaType", schema), "simple", self.explode, "headers_"
