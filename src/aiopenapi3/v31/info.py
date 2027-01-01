@@ -7,7 +7,7 @@ class Contact(ObjectExtended):
     """
     Contact object belonging to an Info object, as described `here`_
 
-    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#contactObject
+    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#contact-object
     """
 
     email: EmailStr | None = Field(default=None)

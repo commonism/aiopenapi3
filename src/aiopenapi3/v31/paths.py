@@ -14,7 +14,7 @@ class RequestBody(ObjectExtended):
     """
     A `RequestBody`_ object describes a single request body.
 
-    .. _RequestBody: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#requestBodyObject
+    .. _RequestBody: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#request-body-object
     """
 
     description: str | None = Field(default=None)
@@ -52,7 +52,7 @@ class Response(ObjectExtended):
     A `Response Object`_ describes a single response from an API Operation,
     including design-time, static links to operations based on the response.
 
-    .. _Response Object: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#responseObject
+    .. _Response Object: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#response-object
     """
 
     description: str = Field(...)
@@ -65,7 +65,7 @@ class Operation(ObjectExtended, OperationBase):
     """
     An Operation object as defined `here`_
 
-    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#operationObject
+    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#operation-object
     """
 
     tags: list[str] | None = Field(default=None)
@@ -87,7 +87,7 @@ class PathItem(ObjectExtended, PathItemBase):
     A Path Item, as defined `here`_.
     Describes the operations available on a single path.
 
-    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#pathItemObject
+    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#path-item-object
     """
 
     ref: str | None = Field(default=None, alias="$ref")
@@ -137,7 +137,7 @@ class RuntimeExpression(RootModel):
     """
 
 
-    .. Runtime Expression: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#runtimeExpression
+    .. Runtime Expression: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#runtime-expressions
     """
 
     root: str

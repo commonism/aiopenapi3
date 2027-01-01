@@ -64,7 +64,7 @@ class _ParameterCodec:
 
 class Items(ObjectExtended, _ParameterCodec):
     """
-    https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#itemsObject
+    https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#items-object
     """
 
     type: str = Field(...)

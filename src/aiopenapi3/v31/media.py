@@ -13,7 +13,7 @@ class Encoding(ObjectExtended):
     """
     A single encoding definition applied to a single schema property.
 
-    .. _Encoding: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#encodingObject
+    .. _Encoding: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#encoding-object
     """
 
     contentType: str | None = Field(default=None)
