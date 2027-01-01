@@ -49,6 +49,21 @@ def test_paths_parameter_format_string_v20(
     assert request.url.params["a"] == f"{expected},{expected}"
 
 
+def test_paths_parameter_format_binary_v20(httpx2_mock, with_paths_parameter_format_string_v20):
+    spec = copy.deepcopy(with_paths_parameter_format_string_v20)
+    for parameter in spec["paths"]["/format/{p}"]["get"]["parameters"]:
+        (parameter.get("items") or parameter)["format"] = "binary"
+
+    httpx2_mock.add_response(status_code=204)
+    api = OpenAPI("https://example.org/", spec, session_factory=httpx2.Client)
+    api._.format(parameters={"p": b"\xff\x00"})
+    assert httpx2_mock.get_requests()[-1].url.raw_path == b"/format/%FF%00"
+
+    for name, location in (("q", "query"), ("h", "header"), ("a", "query")):
+        with pytest.raises(NotImplementedError, match=f"^{location} parameter {name}: format: binary is supported"):
+            api._.format(parameters={"p": b"x", name: [b"ab"] if name == "a" else b"ab"})
+
+
 def test_paths_v20_parameter_reference(httpx2_mock, with_paths_parameter_reference_v20):
     httpx2_mock.add_response(status_code=204)
     api = OpenAPI("https://example.org/", with_paths_parameter_reference_v20, session_factory=httpx2.Client)
