@@ -5,7 +5,7 @@ import json
 import typing
 import uuid
 from collections.abc import Mapping, MutableMapping
-from typing import Any, Union, cast
+from typing import Any, Literal, Union, cast
 
 import more_itertools
 import pydantic_core
@@ -24,12 +24,25 @@ if typing.TYPE_CHECKING:
     from .paths import MediaType
 
 
+# the styles of each location, the default first - querystring has none
+LOCATION_STYLES: dict[str, tuple[str, ...]] = {
+    "query": ("form", "spaceDelimited", "pipeDelimited", "deepObject"),
+    "cookie": ("form",),
+    "path": ("simple", "matrix", "label"),
+    "header": ("simple",),
+    # a Header Object - from a headers property (Encoding/Response Object)
+    "headers_": ("simple",),
+}
+
+
 class _ParameterCodec:
     if typing.TYPE_CHECKING:
         # provided by the Parameter/Header classes this is mixed into
         in_: str
-        style: str | None
         explode: bool | None
+
+        @property
+        def style(self) -> str | None: ...
 
         @property
         def schema_(self) -> v3xSchemaType | ReferenceType | None: ...
@@ -37,29 +50,40 @@ class _ParameterCodec:
         @property
         def content(self) -> Mapping[str, MediaTypeType] | None: ...
 
+    @model_validator(mode="before")
+    @classmethod
+    def _validate_serdes_params(cls, data: Any) -> Any:
+        """fill in the default style and check the style against the location"""
+        if not isinstance(data, dict):
+            return data
+        # a Header Object has no "in" - default to "headers_", as its codec does
+        location = data.get("in", "headers_")
+        style = data.get("style")
+        if (styles := LOCATION_STYLES.get(location)) is not None:
+            if style is None:
+                style = styles[0]
+            elif style not in styles:
+                raise ValueError(f"style {style} is not a style of the {location}")
+        if style == data.get("style"):
+            return data
+        # a new dict - a Union tries the same input with its other members
+        return data | {"style": style}
+
     def _codec(self) -> tuple["v3xSchemaType", str, bool, str | None]:
-        if self.in_ == "path":
-            style = self.style or "simple"
-            assert style in frozenset(["matrix", "label", "simple"])
-            explode = self.explode or False
-        elif self.in_ == "header":
-            style = self.style or "simple"
-            assert style in frozenset(["simple"])
-            explode = False
-        elif self.in_ == "query":
-            style = self.style or "form"
-            assert style in frozenset(["form", "spaceDelimited", "pipeDelimited", "deepObject"])
-            explode = self.explode if self.explode is not None else (style == "form")
-        elif self.in_ == "cookie":
-            style = self.style or "form"
-            assert style in frozenset(["form"])
-            explode = self.explode if self.explode is not None else (style == "form")
-        elif self.in_ == "querystring":
-            style = "querystring"
-            explode = False
+        if self.in_ == "querystring":
             assert self.content is not None
             # a Reference proxies attribute access to its target Schema
-            return cast("v3xSchemaType", next(iter(self.content.values())).schema_), style, explode, self.in_
+            return cast("v3xSchemaType", next(iter(self.content.values())).schema_), "querystring", False, self.in_
+
+        # _validate_serdes_params - filled in and checked against the location
+        style = self.style
+        assert style is not None
+        if self.in_ == "path":
+            explode = self.explode or False
+        elif self.in_ == "header":
+            explode = False
+        elif self.in_ in frozenset(["query", "cookie"]):
+            explode = self.explode if self.explode is not None else (style == "form")
         else:
             raise ParameterFormatError(self)
 
@@ -402,7 +426,9 @@ class ParameterBase(ObjectExtended, ParameterBase_):
     deprecated: bool | None = Field(default=None)
     allowEmptyValue: bool | None = Field(default=None)
 
-    style: str | None = Field(default=None)
+    style: Literal["matrix", "label", "form", "simple", "spaceDelimited", "pipeDelimited", "deepObject"] | None = Field(
+        default=None
+    )
     explode: bool | None = Field(default=None)
     allowReserved: bool | None = Field(default=None)
     schema_: Schema | Reference | None = Field(default=None, alias="schema")
@@ -457,6 +483,8 @@ class Header(ParameterBase, _ParameterCodec):
 
     .. _HeaderObject: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#header-object
     """
+
+    style: Literal["simple"] | None = Field(default=None)
 
     def _codec(self) -> tuple["v3xSchemaType", str, bool, str | None]:
         # a Header has either schema or content
