@@ -69,4 +69,5 @@ class Header(ParameterBase, _ParameterCodec):
             schema = media.schema_
         # a Reference proxies attribute access to its target Schema
         # "headers_" - from a headers property (Encoding/Response Object), not a Parameter in: header
-        return cast("v3xSchemaType", schema), "simple", False, "headers_"
+        explode = self.explode or False
+        return cast("v3xSchemaType", schema), "simple", explode, "headers_"
