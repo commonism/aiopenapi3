@@ -142,7 +142,7 @@ class Parameter(ObjectExtended, _ParameterCodec, ParameterBase):
 
 class Header(ObjectExtended, _ParameterCodec):
     """
-    https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#headers-object
+    https://github.com/OAI/OpenAPI-Specification/blob/main/versions/2.0.md#header-object
     """
 
     description: str | None = Field(default=None)

@@ -10,7 +10,7 @@ class Tag(ObjectExtended):
     Adds metadata to a single tag that is used by the Operation Object.
     It is not mandatory to have a Tag Object per tag defined in the Operation Object instances.
 
-    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#tag-object
+    .. _here: https://spec.openapis.org/oas/v3.2.0.html#tag-object
     """
 
     name: str = Field(...)

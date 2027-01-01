@@ -52,7 +52,7 @@ class Response(ObjectExtended):
     A `Response Object`_ describes a single response from an API Operation,
     including design-time, static links to operations based on the response.
 
-    .. _Response Object: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#responses-object
+    .. _Response Object: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#response-object
     """
 
     description: str = Field(...)
@@ -87,7 +87,7 @@ class PathItem(ObjectExtended, PathItemBase):
     A Path Item, as defined `here`_.
     Describes the operations available on a single path.
 
-    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#paths-object
+    .. _here: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.0.3.md#path-item-object
     """
 
     ref: str | None = Field(default=None, alias="$ref")
