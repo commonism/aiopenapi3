@@ -547,6 +547,29 @@ def test_paths_parameter_header_object(explode, expected):
     assert p._encode("X-Color", {"R": 100, "G": 200}) == {"X-Color": expected}
 
 
+@pytest.mark.parametrize(
+    "in_, style, explode, array, object_",
+    [
+        ("query", "form", False, "true,", "b,true,n,"),
+        ("query", "pipeDelimited", False, "true|", "b|true|n|"),
+        ("header", "simple", False, "true,", "b,true,n,"),
+        ("header", "simple", True, "true,", "b=true,n="),
+        ("path", "matrix", False, ";a=true,", ";a=b,true,n,"),
+        ("path", "label", False, ".true.", ".b.true.n."),
+    ],
+)
+def test_paths_parameter_boolean_null(in_, style, explode, array, object_):
+    from aiopenapi3.v30.parameter import Parameter
+
+    members = {"b": {"type": "boolean"}, "n": {"type": "string", "nullable": True}}
+    for schema, value, expected in (
+        ({"type": "array", "items": {"type": "boolean", "nullable": True}}, [True, None], array),
+        ({"type": "object", "properties": members}, {"b": True, "n": None}, object_),
+    ):
+        parameter = {"name": "a", "in": in_, "style": style, "explode": explode, "required": True, "schema": schema}
+        assert Parameter.model_validate(parameter)._encode("a", value) == {"a": expected}
+
+
 def test_paths_parameter_cookie_form(httpx2_mock, with_paths_parameter_cookie_form):
     httpx2_mock.add_response(status_code=204)
     api = OpenAPI(URLBASE, with_paths_parameter_cookie_form, session_factory=httpx2.Client)
