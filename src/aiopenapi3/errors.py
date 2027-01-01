@@ -77,12 +77,6 @@ class OperationIdDuplicationError(SpecError):
     paths: list[tuple[str, str, object, Sequence["ServerType"] | None]]
 
 
-class ParameterFormatError(SpecError):
-    """
-    The specified parameter encoding is invalid for the parameter family
-    """
-
-
 class HTTPError(ErrorBase):
     pass
 

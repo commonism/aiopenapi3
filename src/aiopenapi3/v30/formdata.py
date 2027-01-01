@@ -61,14 +61,16 @@ def parameters_from_multipart(
 
         if (e := media.encoding.get(k, None)) is not None:
             ct = e.contentType or ct
-            style = e.style or "form"
-            explode = e.explode if e.explode is not None else (style == "form")
+            # style and explode: None if the Encoding Object leaves them out - defaults from the Parameter class
+            style = e.style
+            explode = e.explode
             allowReserved = e.allowReserved or False
             headers = {name: mph[name] for name in e.headers if name in mph}
         else:
+            # style and explode: defaults from the Parameter class, as for a query parameter
             allowReserved = False
-            style = "form"
-            explode = True
+            style = None
+            explode = None
             headers = {}
 
         m = media.schema_.properties[k]
@@ -96,13 +98,15 @@ def parameters_from_urlencoded(data: "BaseModel", media: "MediaTypeType") -> dic
         assert media.encoding is not None
         if (e := media.encoding.get(k, None)) is not None:
             assert e
+            # style and explode: None if the Encoding Object leaves them out - defaults from the Parameter class
             explode = e.explode
             allowReserved = e.allowReserved
             style = e.style
         else:
-            explode = True
+            # style and explode: defaults from the Parameter class, as for a query parameter
+            explode = None
             allowReserved = False
-            style = "form"
+            style = None
 
         assert media.schema_ is not None and media.schema_.properties is not None
         m = media.schema_.properties[k]
