@@ -198,13 +198,12 @@ class _ParameterCodec:
                 value = "".join([f";{name}={v}" for v in value])
         elif type_ == "object":
             values = value if isinstance(value, dict) else value.model_dump(mode="json", exclude_unset=True)
-            value = ",".join([f"{k},{v}" for k, v in values.items()])
             if explode is False:
                 # ;color=R,100,G,200,B,150
-                value = f";{name}={value}"
+                value = f";{name}={','.join(f'{k},{v}' for k, v in values.items())}"
             else:
                 # ;R=100;G=200;B=150
-                value = f";{value}"
+                value = "".join([f";{k}={v}" for k, v in values.items()])
         return {name: value}
 
     def _encode__label(
