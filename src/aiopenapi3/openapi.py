@@ -395,6 +395,7 @@ class OpenAPI:
                     for m in obj.model_fields_set & HTTP_METHODS:
                         op = getattr(obj, m)
                         op._validate_path_parameters(obj, path, (m, typing.cast(str, op.operationId)))
+                        op._validate_deep_object_parameters(obj, path, (m, typing.cast(str, op.operationId)))
                         if op.operationId is None:
                             continue
                         for r, response in op.responses.items():

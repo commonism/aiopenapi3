@@ -21,6 +21,7 @@ from aiopenapi3.errors import (
     HTTPServerError,
     OperationIdDuplicationError,
     OperationParameterValidationError,
+    ReferenceResolutionError,
 )
 
 URLBASE = "/"
@@ -604,6 +605,32 @@ def test_paths_parameter_boolean_null(in_, style, explode, array, object_):
     ):
         parameter = {"name": "a", "in": in_, "style": style, "explode": explode, "required": True, "schema": schema}
         assert Parameter.model_validate(parameter)._encode("a", value) == {"a": expected}
+
+
+def test_paths_parameter_deep_object_type(openapi_version, with_paths_parameter_deep_object_type):
+    OpenAPI(URLBASE, with_paths_parameter_deep_object_type)
+
+    # another type, behind a reference - rejected once it is resolved
+    schemas = [{"type": "array", "items": {"type": "integer"}}]
+    if openapi_version.minor >= 1:
+        schemas.append({"type": ["array", "null"], "items": {"type": "integer"}})
+    for schema in schemas:
+        spec = copy.deepcopy(with_paths_parameter_deep_object_type)
+        spec["components"]["schemas"]["Color"] = schema
+        with pytest.raises(OperationParameterValidationError, match="Parameter color: deepObject requires an object"):
+            OpenAPI(URLBASE, spec)
+
+    # a reference to another kind of object
+    spec = copy.deepcopy(with_paths_parameter_deep_object_type)
+    spec["components"]["schemas"]["Color"] = {"$ref": "#/paths/~1color/get/responses/204"}
+    with pytest.raises(TypeError, match="#/paths/~1color/get/responses/204: Response, not SchemaBase"):
+        OpenAPI(URLBASE, spec)
+
+    # a reference to itself
+    spec = copy.deepcopy(with_paths_parameter_deep_object_type)
+    spec["components"]["schemas"]["Color"] = {"$ref": "#/components/schemas/Color"}
+    with pytest.raises(ReferenceResolutionError, match="#/components/schemas/Color: leads back to itself"):
+        OpenAPI(URLBASE, spec)
 
 
 def test_paths_parameter_cookie_form(httpx2_mock, with_paths_parameter_cookie_form):

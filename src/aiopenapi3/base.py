@@ -7,7 +7,7 @@ import uuid
 import warnings
 from collections.abc import Sequence
 from pathlib import Path
-from typing import Any, ForwardRef, Literal, TypeGuard, Union, cast
+from typing import Any, ForwardRef, Literal, TypeGuard, TypeVar, Union, cast
 
 from pydantic import AnyUrl, BaseModel, ConfigDict, Field, PrivateAttr, RootModel, model_validator
 
@@ -17,7 +17,15 @@ from .json import JSONPointer, JSONReference
 if typing.TYPE_CHECKING:
     from aiopenapi3 import OpenAPI
 
-    from ._types import DiscriminatorType, ParameterType, PathItemType, ReferenceType, SchemaType
+    from ._types import (
+        DiscriminatorType,
+        ParameterType,
+        PathItemType,
+        ReferenceType,
+        SchemaType,
+        v3xParameterType,
+        v3xSchemaType,
+    )
 
 HTTP_METHODS = frozenset(["get", "delete", "head", "post", "put", "patch", "trace", "query"])
 
@@ -310,6 +318,24 @@ class ReferenceBase:
     _target: Union["SchemaType", "ParameterType", "ReferenceType", "PathItemType", None]
 
 
+_T = TypeVar("_T")
+
+
+def _follow(r: Any, t: type[_T]) -> _T:
+    """r, or the target of the references it leads through - a t"""
+    seen: set[int] = set()
+    ref: str | None = None
+    while isinstance(r, ReferenceBase) and not isinstance(r, t):
+        # resolving leaves a Reference to itself in place
+        if id(r) in seen:
+            raise ReferenceResolutionError(f"{r.ref}: leads back to itself")
+        seen.add(id(r))
+        ref, r = r.ref, r._target
+    if not isinstance(r, t):
+        raise TypeError(f"{ref}: {type(r).__name__}, not {t.__name__}")
+    return r
+
+
 class ParameterBase:
     @staticmethod
     def _encode_path_param(value: Any) -> str:
@@ -535,6 +561,24 @@ class OperationBase:
                 *loc,
                 f"Parameter name{'s' if len(r) > 1 else ''} not found in parameters: {', '.join(sorted(r))}",
             )
+
+    def _validate_deep_object_parameters(self, pi_: "PathItemBase", path_: str, loc: tuple[Any, str]):
+        """
+        deepObject is defined for objects only - the type of the Schema is known once the references are resolved
+        """
+        assert self.parameters is not None
+        assert pi_.parameters is not None
+        for p in [*pi_.parameters, *self.parameters]:
+            parameter = cast("v3xParameterType", _follow(p, ParameterBase))
+            if parameter.style != "deepObject" or parameter.schema_ is None:
+                continue
+            schema = cast("v3xSchemaType", _follow(parameter.schema_, SchemaBase))
+            types = schema.type if isinstance(schema.type, list) else [schema.type]
+            # a Schema without a type - the codec checks the value
+            if schema.type is not None and "object" not in types:
+                raise OperationParameterValidationError(
+                    path_, *loc, f"Parameter {parameter.name}: deepObject requires an object, not {schema.type}"
+                )
 
 
 from .model import Model

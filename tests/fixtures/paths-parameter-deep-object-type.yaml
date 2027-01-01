@@ -1,0 +1,29 @@
+openapi: 3.1.0
+info:
+  title: deepObject parameters
+  version: 0.0.0
+servers:
+  - url: http://127.0.0.1/api
+
+components:
+  schemas:
+    Color:
+      type: object
+      properties:
+        R:
+          type: integer
+
+paths:
+  /color:
+    get:
+      operationId: color
+      parameters:
+        - name: color
+          in: query
+          style: deepObject
+          explode: true
+          schema:
+            $ref: "#/components/schemas/Color"
+      responses:
+        "204":
+          description: ''

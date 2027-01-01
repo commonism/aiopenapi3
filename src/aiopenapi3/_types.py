@@ -31,6 +31,7 @@ PathItemType = v20.PathItem | v30.PathItem | v31.PathItem | v32.PathItem
 v3xPathItemType = v30.PathItem | v31.PathItem | v32.PathItem
 OperationType = v20.Operation | v30.Operation | v31.Operation | v32.Operation
 ParameterType = v20.Parameter | v30.Parameter | v31.Parameter | v32.Parameter
+v3xParameterType = v30.Parameter | v31.Parameter | v32.Parameter
 HeaderType = v20.Header | v30.Header | v31.Header | v32.Header
 RequestType = v20.Request | v30.Request
 AsyncRequestType = v20.AsyncRequest | v30.AsyncRequest
@@ -76,6 +77,7 @@ __all__: list[str] = [
     "ServerType",
     "TagType",
     "YAMLLoaderType",
+    "v3xParameterType",
     "v3xPathItemType",
     "v3xSchemaType",
 ]
