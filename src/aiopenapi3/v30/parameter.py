@@ -368,7 +368,8 @@ class _ParameterCodec:
     def _encode__deepObject(
         self, name: str, type_: str, value: Any, schema: "v3xSchemaType", explode: bool
     ) -> dict[str, Any]:
-        assert type_ == "object" and explode is True
+        # explode has no effect for deepObject
+        assert type_ == "object"
 
         if not value:
             return {}
