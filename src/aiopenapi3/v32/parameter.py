@@ -1,6 +1,6 @@
 import enum
 import typing
-from typing import Any, Union, cast
+from typing import Any, Literal, Union, cast
 
 from pydantic import Field
 
@@ -35,7 +35,10 @@ class ParameterBase(ObjectExtended, _ParameterBase):
     examples: dict[str, Union["Example", Reference]] = Field(default_factory=dict)
 
     # 4.12.2.2 Fixed Fields for use with schema
-    style: str | None = Field(default=None)  # FIXME 4.12.3 Style Values
+    # 4.12.3 Style Values
+    style: Literal["matrix", "label", "form", "simple", "spaceDelimited", "pipeDelimited", "deepObject"] | None = Field(
+        default=None
+    )
     explode: bool | None = Field(default=None)
     allowReserved: bool | None = Field(default=None)
     schema_: Schema | None = Field(default=None, alias="schema")
@@ -69,6 +72,8 @@ class Header(ParameterBase, _ParameterCodec):
 
     allowEmptyValue: None = None
     allowReserved: None = None
+
+    style: Literal["simple"] | None = Field(default=None)
 
     def _codec(self) -> tuple["v3xSchemaType", str, bool, str | None]:
         # a Header has either schema or content

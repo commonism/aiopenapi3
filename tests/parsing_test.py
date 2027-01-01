@@ -2,6 +2,7 @@
 Tests parsing specs
 """
 
+import importlib
 import uuid
 
 import pytest
@@ -37,6 +38,30 @@ def test_parsing_parameter_content_reference(with_parsing_paths_parameter_conten
     api = OpenAPI("/", with_parsing_paths_parameter_content_reference)
     schema = api._.a.parameters[0].content["application/json"].schema_
     assert schema.get_type() is api.components.schemas["Q"].get_type()
+
+
+@pytest.mark.parametrize("version", ["v30", "v31", "v32"])
+def test_parsing_parameter_style(version):
+    module = importlib.import_module(f"aiopenapi3.{version}.parameter")
+    parameter = {"name": "a", "in": "query", "schema": {"type": "string"}}
+    assert module.Parameter.model_validate(parameter | {"style": "spaceDelimited"}).style == "spaceDelimited"
+    with pytest.raises(ValidationError):
+        module.Parameter.model_validate(parameter | {"style": "spaceDelimeted"})
+    # a Header has simple style only
+    with pytest.raises(ValidationError):
+        module.Header.model_validate({"schema": {"type": "string"}, "style": "form"})
+
+    # the default style depends on the location
+    for in_, style in (("query", "form"), ("cookie", "form"), ("path", "simple"), ("header", "simple")):
+        assert module.Parameter.model_validate(parameter | {"in": in_, "required": True}).style == style
+    assert module.Header.model_validate({"schema": {"type": "string"}}).style == "simple"
+    # not a dict - the validator leaves it to pydantic
+    with pytest.raises(ValidationError):
+        module.Parameter.model_validate("a")
+
+    # the style must be one of the location
+    with pytest.raises(ValidationError, match="not a style of the path"):
+        module.Parameter.model_validate(parameter | {"in": "path", "required": True, "style": "form"})
 
 
 def test_parsing_paths_missing(with_schema_array):

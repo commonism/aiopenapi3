@@ -1,6 +1,6 @@
 import enum
 import typing
-from typing import Any, Union, cast
+from typing import Any, Literal, Union, cast
 
 from pydantic import Field
 
@@ -28,7 +28,9 @@ class ParameterBase(ObjectExtended, _ParameterBase):
     deprecated: bool | None = Field(default=None)
     allowEmptyValue: bool | None = Field(default=None)
 
-    style: str | None = Field(default=None)
+    style: Literal["matrix", "label", "form", "simple", "spaceDelimited", "pipeDelimited", "deepObject"] | None = Field(
+        default=None
+    )
     explode: bool | None = Field(default=None)
     allowReserved: bool | None = Field(default=None)
     schema_: Schema | None = Field(default=None, alias="schema")
@@ -55,6 +57,8 @@ class Header(ParameterBase, _ParameterCodec):
 
     .. _HeaderObject: https://github.com/OAI/OpenAPI-Specification/blob/main/versions/3.1.0.md#headerObject
     """
+
+    style: Literal["simple"] | None = Field(default=None)
 
     def _codec(self) -> tuple["v3xSchemaType", str, bool, str | None]:
         # a Header has either schema or content
