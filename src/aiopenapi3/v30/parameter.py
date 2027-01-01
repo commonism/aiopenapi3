@@ -13,7 +13,6 @@ from pydantic import BaseModel, Field, RootModel, model_validator
 
 from ..base import ObjectExtended, ReferenceBase
 from ..base import ParameterBase as ParameterBase_
-from ..errors import ParameterFormatError
 from ..model import TYPES_SCHEMA_MAP
 from .example import Example
 from .general import Reference
@@ -40,10 +39,12 @@ class _ParameterCodec:
     if typing.TYPE_CHECKING:
         # provided by the Parameter/Header classes this is mixed into
         in_: str
-        explode: bool | None
 
         @property
         def style(self) -> str | None: ...
+
+        @property
+        def explode(self) -> bool: ...
 
         @property
         def schema_(self) -> v3xSchemaType | ReferenceType | None: ...
@@ -54,21 +55,24 @@ class _ParameterCodec:
     @model_validator(mode="before")
     @classmethod
     def _validate_serdes_params(cls, data: Any) -> Any:
-        """fill in the default style and check the style against the location"""
+        """fill in the default style and explode, and check the style against the location"""
         if not isinstance(data, dict):
             return data
         # a Header Object has no "in" - default to "headers_", as its codec does
         location = data.get("in", "headers_")
-        style = data.get("style")
+        style, explode = data.get("style"), data.get("explode")
         if (styles := LOCATION_STYLES.get(location)) is not None:
             if style is None:
                 style = styles[0]
             elif style not in styles:
                 raise ValueError(f"style {style} is not a style of the {location}")
-        if style == data.get("style"):
+        if explode is None:
+            # true for form and cookie, false for the other styles - and querystring
+            explode = style in ("form", "cookie")
+        if (style, explode) == (data.get("style"), data.get("explode")):
             return data
         # a new dict - a Union tries the same input with its other members
-        return data | {"style": style}
+        return data | {"style": style, "explode": explode}
 
     def _codec(self) -> tuple["v3xSchemaType", str, bool, str | None]:
         if self.in_ == "querystring":
@@ -77,16 +81,8 @@ class _ParameterCodec:
             return cast("v3xSchemaType", next(iter(self.content.values())).schema_), "querystring", False, self.in_
 
         # _validate_serdes_params - filled in and checked against the location
-        style = self.style
+        style, explode = self.style, self.explode
         assert style is not None
-        if self.in_ in frozenset(["path", "header"]):
-            explode = self.explode or False
-        elif self.in_ == "query":
-            explode = self.explode if self.explode is not None else (style == "form")
-        elif self.in_ == "cookie":
-            explode = self.explode if self.explode is not None else True
-        else:
-            raise ParameterFormatError(self)
 
         # a Parameter has either schema or content
         if (schema := self.schema_) is None:
@@ -448,7 +444,7 @@ class ParameterBase(ObjectExtended, ParameterBase_):
     style: Literal["matrix", "label", "form", "simple", "spaceDelimited", "pipeDelimited", "deepObject"] | None = Field(
         default=None
     )
-    explode: bool | None = Field(default=None)
+    explode: bool = Field(default=False)
     allowReserved: bool | None = Field(default=None)
     schema_: Schema | Reference | None = Field(default=None, alias="schema")
     example: Any | None = Field(default=None)
@@ -517,5 +513,4 @@ class Header(ParameterBase, _ParameterCodec):
             schema = media.schema_
         # a Reference proxies attribute access to its target Schema
         # "headers_" - from a headers property (Encoding/Response Object), not a Parameter in: header
-        explode = self.explode or False
-        return cast("v3xSchemaType", schema), "simple", explode, "headers_"
+        return cast("v3xSchemaType", schema), "simple", self.explode, "headers_"

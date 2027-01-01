@@ -31,7 +31,7 @@ class ParameterBase(ObjectExtended, _ParameterBase):
     style: Literal["matrix", "label", "form", "simple", "spaceDelimited", "pipeDelimited", "deepObject"] | None = Field(
         default=None
     )
-    explode: bool | None = Field(default=None)
+    explode: bool = Field(default=False)
     allowReserved: bool | None = Field(default=None)
     schema_: Schema | None = Field(default=None, alias="schema")
     example: Any | None = Field(default=None)
@@ -69,5 +69,4 @@ class Header(ParameterBase, _ParameterCodec):
             schema = media.schema_
         # a Reference proxies attribute access to its target Schema
         # "headers_" - from a headers property (Encoding/Response Object), not a Parameter in: header
-        explode = self.explode or False
-        return cast("v3xSchemaType", schema), "simple", explode, "headers_"
+        return cast("v3xSchemaType", schema), "simple", self.explode, "headers_"

@@ -51,10 +51,21 @@ def test_parsing_parameter_style(version):
     with pytest.raises(ValidationError):
         module.Header.model_validate({"schema": {"type": "string"}, "style": "form"})
 
-    # the default style depends on the location
-    for in_, style in (("query", "form"), ("cookie", "form"), ("path", "simple"), ("header", "simple")):
-        assert module.Parameter.model_validate(parameter | {"in": in_, "required": True}).style == style
-    assert module.Header.model_validate({"schema": {"type": "string"}}).style == "simple"
+    # the default style depends on the location, the default explode on the style
+    for in_, style, explode in (
+        ("query", "form", True),
+        ("cookie", "form", True),
+        ("path", "simple", False),
+        ("header", "simple", False),
+    ):
+        p = module.Parameter.model_validate(parameter | {"in": in_, "required": True})
+        assert (p.style, p.explode) == (style, explode)
+    p = module.Parameter.model_validate(parameter | {"style": "deepObject", "explode": True})
+    assert (p.style, p.explode) == ("deepObject", True)
+    # an explicit explode: false is kept
+    assert module.Parameter.model_validate(parameter | {"explode": False}).explode is False
+    h = module.Header.model_validate({"schema": {"type": "string"}})
+    assert (h.style, h.explode) == ("simple", False)
     # style: cookie - v3.2+
     cookie = parameter | {"in": "cookie", "style": "cookie"}
     if version == "v32":
