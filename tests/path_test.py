@@ -526,6 +526,18 @@ def test_paths_parameter_matrix_object(explode, expected):
     assert p._encode("color", {"R": 100, "G": 200}) == {"color": expected}
 
 
+@pytest.mark.parametrize("explode", [None, False, True])
+def test_paths_parameter_deep_object(explode):
+    from aiopenapi3.v30.parameter import Parameter
+
+    schema = {"type": "object", "properties": {"R": {"type": "integer"}, "G": {"type": "integer"}}}
+    parameter = {"name": "color", "in": "query", "style": "deepObject", "schema": schema}
+    if explode is not None:
+        parameter["explode"] = explode
+    p = Parameter.model_validate(parameter)
+    assert p._encode("color", {"R": 100, "G": 200}) == {"color[R]": 100, "color[G]": 200}
+
+
 def test_paths_parameter_cookie_form(httpx2_mock, with_paths_parameter_cookie_form):
     httpx2_mock.add_response(status_code=204)
     api = OpenAPI(URLBASE, with_paths_parameter_cookie_form, session_factory=httpx2.Client)
