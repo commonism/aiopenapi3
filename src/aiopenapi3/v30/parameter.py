@@ -27,7 +27,8 @@ if typing.TYPE_CHECKING:
 # the styles of each location, the default first - querystring has none
 LOCATION_STYLES: dict[str, tuple[str, ...]] = {
     "query": ("form", "spaceDelimited", "pipeDelimited", "deepObject"),
-    "cookie": ("form",),
+    # cookie - v3.2+, the style Literal of earlier versions does not have it
+    "cookie": ("form", "cookie"),
     "path": ("simple", "matrix", "label"),
     "header": ("simple",),
     # a Header Object - from a headers property (Encoding/Response Object)
@@ -82,8 +83,10 @@ class _ParameterCodec:
             explode = self.explode or False
         elif self.in_ == "header":
             explode = False
-        elif self.in_ in frozenset(["query", "cookie"]):
+        elif self.in_ == "query":
             explode = self.explode if self.explode is not None else (style == "form")
+        elif self.in_ == "cookie":
+            explode = self.explode if self.explode is not None else True
         else:
             raise ParameterFormatError(self)
 
@@ -235,6 +238,12 @@ class _ParameterCodec:
         if isinstance(value, (int, float)):
             return str(value)
         return value
+
+    # v3.2+ - form with RFC 6265 syntax and no percent-encoding, as httpx2 sends cookies anyway
+    def _encode__cookie(
+        self, name: str, type_: str, value: Any, schema: "v3xSchemaType", explode: bool
+    ) -> dict[str, Any]:
+        return self._encode__form(name, type_, value, schema, explode)
 
     def _encode__form(
         self, name: str, type_: str, value: Any, schema: "v3xSchemaType", explode: bool

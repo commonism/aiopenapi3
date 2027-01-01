@@ -508,6 +508,15 @@ def test_paths_parameter_cookie_form(httpx2_mock, with_paths_parameter_cookie_fo
     assert sorted(cookies) == ["b=true", "i=150", "n=", "s=x"]
 
 
+def test_paths_parameter_cookie_style(httpx2_mock, with_paths_parameter_cookie_style):
+    httpx2_mock.add_response(status_code=204)
+    api = OpenAPI(URLBASE, with_paths_parameter_cookie_style, session_factory=httpx2.Client)
+    parameters = {"string": "blue", "array": ["blue", "black"], "object": {"R": 100, "G": 200}, "exploded": {"B": 150}}
+    api._.cookie(parameters=parameters)
+    cookies = httpx2_mock.get_requests()[-1].headers["Cookie"].split("; ")
+    assert sorted(cookies) == ["B=150", "array=blue,black", "object=R,100,G,200", "string=blue"]
+
+
 def test_paths_parameter_content(httpx2_mock, with_paths_parameter_content):
     httpx2_mock.add_response(status_code=204)
     api = OpenAPI(URLBASE, with_paths_parameter_content, session_factory=httpx2.Client)

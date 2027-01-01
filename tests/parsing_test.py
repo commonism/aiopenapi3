@@ -55,6 +55,13 @@ def test_parsing_parameter_style(version):
     for in_, style in (("query", "form"), ("cookie", "form"), ("path", "simple"), ("header", "simple")):
         assert module.Parameter.model_validate(parameter | {"in": in_, "required": True}).style == style
     assert module.Header.model_validate({"schema": {"type": "string"}}).style == "simple"
+    # style: cookie - v3.2+
+    cookie = parameter | {"in": "cookie", "style": "cookie"}
+    if version == "v32":
+        assert module.Parameter.model_validate(cookie).style == "cookie"
+    else:
+        with pytest.raises(ValidationError):
+            module.Parameter.model_validate(cookie)
     # not a dict - the validator leaves it to pydantic
     with pytest.raises(ValidationError):
         module.Parameter.model_validate("a")

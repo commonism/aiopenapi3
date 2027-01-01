@@ -1,0 +1,47 @@
+openapi: 3.2.0
+info:
+  title: v3.2 cookie style parameters
+  version: 0.0.0
+servers:
+  - url: http://127.0.0.1/api
+
+paths:
+  /cookie:
+    get:
+      operationId: cookie
+      parameters:
+        - name: string
+          in: cookie
+          style: cookie
+          schema:
+            type: string
+        - name: array
+          in: cookie
+          style: cookie
+          explode: false
+          schema:
+            type: array
+            items:
+              type: string
+        - name: object
+          in: cookie
+          style: cookie
+          explode: false
+          schema:
+            type: object
+            properties:
+              R:
+                type: integer
+              G:
+                type: integer
+        - name: exploded
+          in: cookie
+          style: cookie
+          schema:
+            type: object
+            properties:
+              B:
+                type: integer
+      responses:
+        "204":
+          description: ''
