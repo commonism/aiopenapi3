@@ -1,0 +1,41 @@
+openapi: 3.1.0
+info:
+  title: path items that reference path items with a reference
+  version: 0.0.0
+servers:
+  - url: http://127.0.0.1/api
+
+paths:
+  /a:
+    $ref: "#/components/pathItems/A"
+  /b:
+    $ref: "#/components/pathItems/B"
+
+components:
+  pathItems:
+    A:
+      $ref: "#/components/pathItems/T"
+    B:
+      $ref: "#/components/pathItems/C"
+    C:
+      $ref: "#/components/pathItems/U"
+    T:
+      get:
+        operationId: a
+        responses:
+          "200":
+            description: ''
+            content:
+              application/json:
+                schema:
+                  type: string
+    U:
+      get:
+        operationId: b
+        responses:
+          "200":
+            description: ''
+            content:
+              application/json:
+                schema:
+                  type: string
