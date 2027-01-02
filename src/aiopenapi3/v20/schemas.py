@@ -20,7 +20,7 @@ class Schema(ObjectExtended, SchemaBase):
     description: str | None = Field(default=None)
     default: Any | None = Field(default=None)
 
-    multipleOf: int | None = Field(default=None)
+    multipleOf: int | float | None = Field(default=None)
     maximum: float | None = Field(default=None)  # FIXME Field(discriminator='type') would be better
     exclusiveMaximum: bool | None = Field(default=None)
     minimum: float | None = Field(default=None)

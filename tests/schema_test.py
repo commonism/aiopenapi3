@@ -486,6 +486,26 @@ def test_schema_constraints_exclusive(with_schema_constraints_exclusive_vXX):
                 A(i)
 
 
+def test_schema_number_fractional(openapi_version, with_schema_number_fractional):
+    spec = copy.deepcopy(with_schema_number_fractional)
+    if openapi_version.minor >= 1:
+        # numbers since 3.1, booleans in 3.0
+        spec["components"]["schemas"]["Speed"].update(exclusiveMinimum=0.125, exclusiveMaximum=1.625)
+    speed = OpenAPI("/", spec).components.schemas["Speed"]
+    assert speed.multipleOf == 0.25
+    if openapi_version.minor >= 1:
+        assert (speed.exclusiveMinimum, speed.exclusiveMaximum) == (0.125, 1.625)
+
+
+def test_schema_number_fractional_v20(with_schema_number_fractional_v20):
+    api = OpenAPI("/", with_schema_number_fractional_v20)
+    assert api._root.definitions["Speed"].multipleOf == 0.25
+    op = api.paths["/speed"].get
+    speed, speeds = op.parameters
+    for i in (speed, speeds.items, op.responses["200"].headers["X-Speed"]):
+        assert (i.minimum, i.maximum, i.multipleOf) == (0.25, 1.5, 0.25)
+
+
 def test_schema_enum(with_schema_enum):
     api = OpenAPI("/", with_schema_enum)
     Integer = api.components.schemas["Integer"].get_type()

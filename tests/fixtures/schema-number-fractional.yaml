@@ -1,0 +1,11 @@
+openapi: 3.1.0
+info:
+  title: fractional numbers in schema keywords
+  version: 0.0.0
+paths: {}
+
+components:
+  schemas:
+    Speed:
+      type: number
+      multipleOf: 0.25

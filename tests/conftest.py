@@ -604,6 +604,16 @@ def with_schema_constraints_exclusive_vXX(request):
 
 
 @pytest.fixture
+def with_schema_number_fractional(openapi_version):
+    yield _get_parsed_yaml("schema-number-fractional.yaml", openapi_version)
+
+
+@pytest.fixture
+def with_schema_number_fractional_v20():
+    yield _get_parsed_yaml("schema-number-fractional-v20.yaml")
+
+
+@pytest.fixture
 def with_schema_pathitems(openapi_version):
     yield _get_parsed_yaml("schema-pathitems.yaml")
 

@@ -72,9 +72,9 @@ class Items(ObjectExtended, _ParameterCodec):
     items: Optional["Items"] = Field(default=None)
     collectionFormat: Literal["csv", "ssv", "tsv", "pipes"] = Field(default="csv")
     default: Any = Field(default=None)
-    maximum: int | None = Field(default=None)
+    maximum: int | float | None = Field(default=None)
     exclusiveMaximum: bool | None = Field(default=None)
-    minimum: int | None = Field(default=None)
+    minimum: int | float | None = Field(default=None)
     exclusiveMinimum: bool | None = Field(default=None)
     maxLength: int | None = Field(default=None)
     minLength: int | None = Field(default=None)
@@ -83,7 +83,7 @@ class Items(ObjectExtended, _ParameterCodec):
     minItems: int | None = Field(default=None)
     uniqueItems: bool | None = Field(default=None)
     enum: Any | None = Field(default=None)
-    multipleOf: int | None = Field(default=None)
+    multipleOf: int | float | None = Field(default=None)
 
     def _encode(self, name, value):
         if self.type == "array":
@@ -126,9 +126,9 @@ class Parameter(ObjectExtended, _ParameterCodec, ParameterBase):
     # multi - query and formData only
     collectionFormat: Literal["csv", "ssv", "tsv", "pipes", "multi"] = Field(default="csv")
     default: Any = Field(default=None)
-    maximum: int | None = Field(default=None)
+    maximum: int | float | None = Field(default=None)
     exclusiveMaximum: bool | None = Field(default=None)
-    minimum: int | None = Field(default=None)
+    minimum: int | float | None = Field(default=None)
     exclusiveMinimum: bool | None = Field(default=None)
     maxLength: int | None = Field(default=None)
     minLength: int | None = Field(default=None)
@@ -137,7 +137,7 @@ class Parameter(ObjectExtended, _ParameterCodec, ParameterBase):
     minItems: int | None = Field(default=None)
     uniqueItems: bool | None = Field(default=None)
     enum: Any | None = Field(default=None)
-    multipleOf: int | None = Field(default=None)
+    multipleOf: int | float | None = Field(default=None)
 
 
 class Header(ObjectExtended, _ParameterCodec):
@@ -152,9 +152,9 @@ class Header(ObjectExtended, _ParameterCodec):
     items: Items | None = Field(default=None)
     collectionFormat: Literal["csv", "ssv", "tsv", "pipes"] = Field(default="csv")
     default: Any = Field(default=None)
-    maximum: int | None = Field(default=None)
+    maximum: int | float | None = Field(default=None)
     exclusiveMaximum: bool | None = Field(default=None)
-    minimum: int | None = Field(default=None)
+    minimum: int | float | None = Field(default=None)
     exclusiveMinimum: bool | None = Field(default=None)
     maxLength: int | None = Field(default=None)
     minLength: int | None = Field(default=None)
@@ -163,7 +163,7 @@ class Header(ObjectExtended, _ParameterCodec):
     minItems: int | None = Field(default=None)
     uniqueItems: bool | None = Field(default=None)
     enum: Any | None = Field(default=None)
-    multipleOf: int | None = Field(default=None)
+    multipleOf: int | float | None = Field(default=None)
 
     # private storage for an associated Schema so we can create types from this Header & Header.items
     _schema: Any

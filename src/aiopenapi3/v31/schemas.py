@@ -100,11 +100,11 @@ class Schema(ObjectExtended, SchemaBase):
     """
     6.2.  Validation Keywords for Numeric Instances (number and integer)
     """
-    multipleOf: int | None = Field(default=None)
+    multipleOf: int | float | None = Field(default=None)
     maximum: float | None = Field(default=None)  # FIXME Field(discriminator='type') would be better
-    exclusiveMaximum: int | None = Field(default=None)
+    exclusiveMaximum: int | float | None = Field(default=None)
     minimum: float | None = Field(default=None)
-    exclusiveMinimum: int | None = Field(default=None)
+    exclusiveMinimum: int | float | None = Field(default=None)
 
     """
     6.3.  Validation Keywords for Strings
