@@ -1,0 +1,31 @@
+openapi: 3.1.0
+info:
+  title: a response reference to a response reference
+  version: 0.0.0
+servers:
+  - url: http://127.0.0.1/api
+
+components:
+  schemas:
+    Color:
+      type: object
+      properties:
+        R:
+          type: integer
+  responses:
+    color:
+      $ref: "#/components/responses/ok"
+    ok:
+      description: ''
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/Color"
+
+paths:
+  /color:
+    get:
+      operationId: color
+      responses:
+        "200":
+          $ref: "#/components/responses/color"

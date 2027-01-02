@@ -366,6 +366,11 @@ def with_paths_response_reference_v20():
 
 
 @pytest.fixture
+def with_paths_response_reference_chain(openapi_version):
+    yield _get_parsed_yaml("paths-response-reference-chain.yaml", openapi_version)
+
+
+@pytest.fixture
 def with_paths_tags(openapi_version):
     yield _get_parsed_yaml("paths-tags.yaml", openapi_version)
 
