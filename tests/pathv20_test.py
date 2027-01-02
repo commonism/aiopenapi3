@@ -4,6 +4,7 @@ import io
 import urllib
 import urllib.parse
 import uuid
+from pathlib import Path
 
 import httpx2
 import pytest
@@ -11,7 +12,7 @@ import python_multipart
 import yarl
 from httpx2._multipart import MultipartStream
 
-from aiopenapi3 import OpenAPI
+from aiopenapi3 import FileSystemLoader, OpenAPI
 from aiopenapi3.errors import HeadersMissingError
 
 URLBASE = "/"
@@ -101,6 +102,18 @@ def test_paths_v20_response_reference(httpx2_mock, with_paths_response_reference
     spec["paths"]["/a"]["get"]["responses"]["200"] = {"$ref": "#/definitions/S"}
     with pytest.raises(TypeError, match="#/definitions/S: Schema, not Response"):
         OpenAPI("https://example.org/", spec, session_factory=httpx2.Client)
+
+
+def test_paths_v20_pathitem_reference(httpx2_mock, with_paths_pathitem_reference_v20):
+    httpx2_mock.add_response(url="https://example.org/a", headers={"X-Rate": "5"}, json="a")
+    api = OpenAPI(
+        "https://example.org/",
+        with_paths_pathitem_reference_v20,
+        session_factory=httpx2.Client,
+        loader=FileSystemLoader(Path("tests/fixtures")),
+    )
+    headers, data = api._.a(return_headers=True)
+    assert (data, headers["X-Rate"]) == ("a", 5)
 
 
 def test_paths_security_v20_parse(with_paths_security_v20):

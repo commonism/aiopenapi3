@@ -1,0 +1,10 @@
+swagger: "2.0"
+info:
+  title: a path item in another description document
+  version: 0.0.0
+host: example.org
+schemes: [https]
+
+paths:
+  /a:
+    $ref: "paths-pathitem-reference-v20-target.yaml#/paths/~1t"

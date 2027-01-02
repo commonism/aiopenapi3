@@ -1,0 +1,18 @@
+swagger: "2.0"
+info:
+  title: the path item referenced
+  version: 0.0.0
+
+paths:
+  /t:
+    get:
+      operationId: a
+      produces: [application/json]
+      responses:
+        "200":
+          description: ''
+          headers:
+            X-Rate:
+              type: integer
+          schema:
+            type: string

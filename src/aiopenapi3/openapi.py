@@ -369,6 +369,7 @@ class OpenAPI:
             if self.paths:
                 obj: PathItemType
                 for path, obj in self.paths.items():
+                    obj = cast("PathItemType", _pathitem(obj))
                     for m in obj.model_fields_set & HTTP_METHODS:
                         op: v20.Operation = getattr(obj, m)
                         op._validate_path_parameters(obj, path, (m, cast(str, op.operationId)))

@@ -376,6 +376,11 @@ def with_paths_pathitem_reference_chain():
 
 
 @pytest.fixture
+def with_paths_pathitem_reference_v20():
+    yield _get_parsed_yaml("paths-pathitem-reference-v20.yaml")
+
+
+@pytest.fixture
 def with_paths_tags(openapi_version):
     yield _get_parsed_yaml("paths-tags.yaml", openapi_version)
 
