@@ -15,7 +15,7 @@ import aiopenapi3.request
 from aiopenapi3.v30.general import Reference
 
 from . import log, v20, v30, v31, v32
-from .base import DiscriminatorBase, ReferenceBase, RootBase, SchemaBase
+from .base import DiscriminatorBase, ObjectExtended, ReferenceBase, RootBase, SchemaBase, _follow
 from .errors import HTTPClientError, HTTPServerError, ReferenceResolutionError
 from .json import JSONReference
 from .loader import Loader, NullLoader
@@ -487,8 +487,8 @@ class OpenAPI:
                         op = getattr(obj, m)
 
                         for r, response in op.responses.items():
-                            if isinstance(response, ReferenceBase):
-                                response = response._target
+                            # the object the References lead to - Reference Objects take no extensions
+                            response = _follow(response, ObjectExtended)
                             if isinstance(response, (v20.paths.Response)):
                                 if isinstance(response.schema_, (v20.Schema, v31.Schema)):
                                     name = response.schema_._get_identity("PI", f"{path}.{m}.{r}")
@@ -545,8 +545,8 @@ class OpenAPI:
                             byname[n] = mto.schema_
 
                     for r, response in op.responses.items():
-                        if isinstance(response, ReferenceBase):
-                            response = response._target
+                        # the object the References lead to - Reference Objects take no extensions
+                        response = _follow(response, ObjectExtended)
                         if isinstance(response, (v30.paths.Response, v31.paths.Response, v32.paths.Response)):
                             assert response.content is not None
                             for mt, mto in response.content.items():

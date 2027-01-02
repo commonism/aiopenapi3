@@ -745,6 +745,12 @@ def test_paths_response_content_type_octet(httpx2_mock, with_paths_response_cont
     request = httpx2_mock.get_requests()[-1]
 
 
+def test_paths_response_reference_chain(httpx2_mock, with_paths_response_reference_chain):
+    httpx2_mock.add_response(json={"R": 1})
+    api = OpenAPI(URLBASE, with_paths_response_reference_chain, session_factory=httpx2.Client)
+    assert api._.color().R == 1
+
+
 def test_paths_response_schema_missing(httpx2_mock, petstore_expanded):
     from aiopenapi3 import ResponseSchemaError
 
