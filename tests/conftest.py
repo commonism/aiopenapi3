@@ -682,6 +682,11 @@ def with_schema_ref_nesting():
 
 
 @pytest.fixture
+def with_schema_ref_chain(openapi_version):
+    yield _get_parsed_yaml("schema-ref-chain.yaml", openapi_version)
+
+
+@pytest.fixture
 def with_schema_ref_unresolved():
     yield _get_parsed_yaml("schema-ref-unresolved.yaml")
 

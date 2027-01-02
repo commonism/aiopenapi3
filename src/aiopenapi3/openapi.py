@@ -755,13 +755,14 @@ class OpenAPI:
         except Exception as e:
             raise aiopenapi3.errors.RequestError(operation, request, None, {}) from e
 
-    def resolve_jr(self, root: RootBase, obj, value: ReferenceBase):
+    def resolve_jr(self, root: RootBase, obj, value: ReferenceBase, _resolving: set[int] | None = None):
         """
         Resolve a `JSON Reference<https://datatracker.ietf.org/doc/html/draft-pbryan-zyp-json-ref-03>`_ in our documents
 
         :param root:
         :param obj:
         :param value:
+        :param _resolving: the References resolved further up
         :return:
         """
         urlstr, jp = JSONReference.split(value.ref)
@@ -781,21 +782,17 @@ class OpenAPI:
 
             root = self._documents[url]
 
+        # a Reference leading back to one resolved further up stays unresolved - cycles end there
+        resolving = set() if _resolving is None else _resolving
         try:
             while True:
                 r = root.resolve_jp(jp)
-                if isinstance(r, ReferenceBase):
+                if isinstance(r, ReferenceBase) and r._target is None and id(r) not in resolving:
                     """
-                    returned node is a unresolved reference
-                    resolve & retry
+                    an unresolved Reference - on the path, or at its end: resolve it, then walk the path again
                     """
-                    to = JSONReference.split(r.ref)
-                    if to[0] in ("", urlstr):
-                        v = root.resolve_jp(to[1])
-                    else:
-                        v = self.resolve_jr(root, obj, r)
-                    if not isinstance(v, ReferenceBase) or v.ref == r.ref:
-                        return r
+                    resolving.add(id(r))
+                    r._target = self.resolve_jr(root, obj, r, resolving)
                     continue
                 return r
         except ReferenceResolutionError as e:

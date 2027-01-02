@@ -1,0 +1,68 @@
+openapi: 3.1.0
+info:
+  title: references that lead through references
+  version: 0.0.0
+servers:
+  - url: http://127.0.0.1/api
+
+paths:
+  /color:
+    post:
+      operationId: color
+      parameters:
+        - $ref: "#/components/parameters/P0"
+      requestBody:
+        $ref: "#/components/requestBodies/B0"
+      responses:
+        "200":
+          $ref: "#/components/responses/R0"
+
+components:
+  schemas:
+    S0:
+      $ref: "#/components/schemas/S1"
+    S1:
+      $ref: "#/components/schemas/S2"
+    S2:
+      $ref: "#/components/schemas/Color"
+    Color:
+      type: object
+      properties:
+        R:
+          type: integer
+    # a cycle no one uses
+    X:
+      $ref: "#/components/schemas/Y"
+    Y:
+      $ref: "#/components/schemas/X"
+  parameters:
+    P0:
+      $ref: "#/components/parameters/P1"
+    P1:
+      $ref: "#/components/parameters/P2"
+    P2:
+      name: r
+      in: query
+      schema:
+        type: integer
+  requestBodies:
+    B0:
+      $ref: "#/components/requestBodies/B1"
+    B1:
+      $ref: "#/components/requestBodies/B2"
+    B2:
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/S0"
+  responses:
+    R0:
+      $ref: "#/components/responses/R1"
+    R1:
+      $ref: "#/components/responses/R2"
+    R2:
+      description: ''
+      content:
+        application/json:
+          schema:
+            $ref: "#/components/schemas/S0"
