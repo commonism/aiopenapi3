@@ -12,7 +12,6 @@ import yarl
 from pydantic import BaseModel
 
 import aiopenapi3.request
-from aiopenapi3.v30.general import Reference
 
 from . import log, v20, v30, v31, v32
 from .base import DiscriminatorBase, ObjectExtended, ReferenceBase, RootBase, SchemaBase, _follow
@@ -376,8 +375,8 @@ class OpenAPI:
                         if op.operationId is None:
                             continue
                         for r, response in op.responses.items():
-                            if isinstance(response, Reference):
-                                continue
+                            # referenced responses as well - their headers get their _schema here only
+                            response = _follow(response, v20.paths.Response)
                             if response.headers:
                                 for h in response.headers.values():
                                     h = cast(v20.Header, h)
@@ -399,7 +398,7 @@ class OpenAPI:
                         if op.operationId is None:
                             continue
                         for r, response in op.responses.items():
-                            if isinstance(response, Reference):
+                            if isinstance(response, ReferenceBase):
                                 continue
                             assert response.content is not None
                             for c, content in response.content.items():

@@ -750,6 +750,18 @@ def test_paths_response_reference_chain(httpx2_mock, with_paths_response_referen
     api = OpenAPI(URLBASE, with_paths_response_reference_chain, session_factory=httpx2.Client)
     assert api._.color().R == 1
 
+    # a reference to another kind of object
+    spec = copy.deepcopy(with_paths_response_reference_chain)
+    spec["components"]["responses"]["color"] = {"$ref": "#/components/schemas/Color"}
+    with pytest.raises(TypeError, match=r"schemas\.Schema'> at /color"):
+        OpenAPI(URLBASE, spec)
+
+    # a reference to itself
+    spec = copy.deepcopy(with_paths_response_reference_chain)
+    spec["components"]["responses"]["color"] = {"$ref": "#/components/responses/color"}
+    with pytest.raises(ReferenceResolutionError, match="#/components/responses/color: leads back to itself"):
+        OpenAPI(URLBASE, spec)
+
 
 def test_paths_response_schema_missing(httpx2_mock, petstore_expanded):
     from aiopenapi3 import ResponseSchemaError
