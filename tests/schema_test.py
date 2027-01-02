@@ -502,6 +502,17 @@ def test_schema_number_limits(openapi_version, with_schema_number_limits):
         api.components.schemas,
         [
             ("Even", [2, 4, 8], [0, 3, 10]),
+            ("Zero", [0], [-1, 1]),
+        ],
+    )
+
+
+def test_schema_number_limits_v20(with_schema_number_limits_v20):
+    api = OpenAPI("/", with_schema_number_limits_v20)
+    _number_limits(
+        api._root.definitions,
+        [
+            ("Zero", [0], [-1, 1]),
         ],
     )
 

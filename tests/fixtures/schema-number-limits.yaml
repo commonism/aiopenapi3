@@ -11,3 +11,7 @@ components:
       minimum: 2
       maximum: 8
       multipleOf: 2
+    Zero:
+      type: integer
+      minimum: 0
+      maximum: 0

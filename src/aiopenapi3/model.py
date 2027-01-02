@@ -778,7 +778,7 @@ class Model:  # (BaseModel):
                     ("minimum", "exclusiveMinimum", "ge", "gt"),
                 ]
                 for v0, v1, t0, t1 in mum:
-                    if v := getattr(schema, v0):
+                    if (v := getattr(schema, v0)) is not None:
                         if getattr(schema, v1, False):  # exclusive
                             args[t1] = v
                         else:
