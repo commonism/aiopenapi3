@@ -1,7 +1,9 @@
 import collections
 import dataclasses
+import fractions
 import inspect
 import logging
+import math
 import re
 import typing
 from typing import Annotated, Any, ClassVar, Literal, Optional, TypeGuard, Union, cast
@@ -793,6 +795,15 @@ class Model:  # (BaseModel):
                 }.items():
                     if (v := getattr(schema, k, None)) is not None:
                         args[m] = v
+
+            if _type == "integer" or (_type is None and not Model.is_type(schema, "number")):
+                # an int validator takes integer limits only - the integers within the fractional ones
+                for m, inside in {"ge": math.ceil, "gt": math.floor, "le": math.floor, "lt": math.ceil}.items():
+                    if isinstance(v := args.get(m), float):
+                        args[m] = inside(v)
+                # the integer multiples of p/q are the multiples of p
+                if isinstance(v := args.get("multiple_of"), float):
+                    args["multiple_of"] = fractions.Fraction(str(v)).numerator
         if Model.is_type(schema, "string") or _type == "string":
             """
             https://docs.pydantic.dev/latest/usage/fields/#string-constraints

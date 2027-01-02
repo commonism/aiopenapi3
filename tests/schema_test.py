@@ -497,14 +497,29 @@ def _number_limits(schemas, limits):
 
 
 def test_schema_number_limits(openapi_version, with_schema_number_limits):
-    api = OpenAPI("/", with_schema_number_limits)
+    spec = copy.deepcopy(with_schema_number_limits)
+    schemas = spec["components"]["schemas"]
+    if openapi_version.minor == 0:
+        schemas["Exclusive"] = {"type": "integer", "minimum": 0.5, "exclusiveMinimum": True}
+        schemas["Exclusive"].update(maximum=6.5, exclusiveMaximum=True)
+        schemas["Nullable"] = {"type": "integer", "nullable": True, "minimum": 0.5}
+    else:
+        schemas["Exclusive"] = {"type": "integer", "exclusiveMinimum": 0.5, "exclusiveMaximum": 6.5}
+        schemas["Nullable"] = {"type": ["integer", "null"], "minimum": 0.5}
+    api = OpenAPI("/", spec)
     _number_limits(
         api.components.schemas,
         [
             ("Even", [2, 4, 8], [0, 3, 10]),
             ("Zero", [0], [-1, 1]),
+            ("Fraction", [3, 6], [0, 4, 9]),
+            ("Negative", [-6, -1], [-7, 0]),
+            ("Exclusive", [1, 6], [0, 7]),
+            ("Nullable", [1, None], [0]),
         ],
     )
+    # the description document keeps its limits
+    assert api.components.schemas["Fraction"].minimum == 0.5
 
 
 def test_schema_number_limits_v20(with_schema_number_limits_v20):
@@ -513,6 +528,9 @@ def test_schema_number_limits_v20(with_schema_number_limits_v20):
         api._root.definitions,
         [
             ("Zero", [0], [-1, 1]),
+            ("Fraction", [3, 6], [0, 4, 9]),
+            ("Negative", [-6, -1], [-7, 0]),
+            ("Exclusive", [1, 6], [0, 7]),
         ],
     )
 

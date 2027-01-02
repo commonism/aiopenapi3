@@ -21,9 +21,9 @@ class Schema(ObjectExtended, SchemaBase):
     default: Any | None = Field(default=None)
 
     multipleOf: int | float | None = Field(default=None)
-    maximum: float | None = Field(default=None)  # FIXME Field(discriminator='type') would be better
+    maximum: int | float | None = Field(default=None)  # FIXME Field(discriminator='type') would be better
     exclusiveMaximum: bool | None = Field(default=None)
-    minimum: float | None = Field(default=None)
+    minimum: int | float | None = Field(default=None)
     exclusiveMinimum: bool | None = Field(default=None)
     maxLength: int | None = Field(default=None)
     minLength: int | None = Field(default=None)

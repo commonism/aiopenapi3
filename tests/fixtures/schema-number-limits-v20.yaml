@@ -9,3 +9,18 @@ definitions:
     type: integer
     minimum: 0
     maximum: 0
+  Fraction:
+    type: integer
+    minimum: 0.5
+    maximum: 6.5
+    multipleOf: 1.5
+  Negative:
+    type: integer
+    minimum: -6.5
+    maximum: -0.5
+  Exclusive:
+    type: integer
+    minimum: 0.5
+    exclusiveMinimum: true
+    maximum: 6.5
+    exclusiveMaximum: true
