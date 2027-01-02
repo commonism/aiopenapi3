@@ -619,6 +619,11 @@ def with_schema_number_limits(openapi_version):
 
 
 @pytest.fixture
+def with_schema_number_limits_v20():
+    yield _get_parsed_yaml("schema-number-limits-v20.yaml")
+
+
+@pytest.fixture
 def with_schema_pathitems(openapi_version):
     yield _get_parsed_yaml("schema-pathitems.yaml")
 
