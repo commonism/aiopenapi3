@@ -14,6 +14,7 @@ from httpx2._multipart import MultipartStream
 
 from aiopenapi3 import FileSystemLoader, OpenAPI
 from aiopenapi3.errors import HeadersMissingError
+from aiopenapi3.plugin import Init
 
 URLBASE = "/"
 
@@ -106,14 +107,25 @@ def test_paths_v20_response_reference(httpx2_mock, with_paths_response_reference
 
 def test_paths_v20_pathitem_reference(httpx2_mock, with_paths_pathitem_reference_v20):
     httpx2_mock.add_response(url="https://example.org/a", headers={"X-Rate": "5"}, json="a")
+    resolved = []
+
+    class Resolved(Init):
+        def resolved(self, ctx):
+            resolved.extend(ctx.resolved)
+            return ctx
+
     api = OpenAPI(
         "https://example.org/",
         with_paths_pathitem_reference_v20,
         session_factory=httpx2.Client,
         loader=FileSystemLoader(Path("tests/fixtures")),
+        plugins=[Resolved()],
     )
     headers, data = api._.a(return_headers=True)
     assert (data, headers["X-Rate"]) == ("a", 5)
+    # the Schemas of its operations are collected as those of other operations
+    schema = api._.a.operation.responses["200"].schema_
+    assert any(i is schema for i in resolved)
 
 
 def test_paths_security_v20_parse(with_paths_security_v20):

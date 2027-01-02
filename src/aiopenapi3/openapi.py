@@ -482,6 +482,7 @@ class OpenAPI:
 
                 # PathItems
                 for path, obj in (self.paths or {}).items():
+                    obj = cast("PathItemType", _pathitem(obj))
                     for m in obj.model_fields_set & HTTP_METHODS:
                         op = getattr(obj, m)
 
@@ -511,6 +512,7 @@ class OpenAPI:
 
             # PathItems
             for path, obj in (self.paths or {}).items():
+                obj = cast("PathItemType", _pathitem(obj))
                 for m in obj.model_fields_set & HTTP_METHODS:
                     op = getattr(obj, m)
 

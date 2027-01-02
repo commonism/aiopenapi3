@@ -22,6 +22,14 @@ components:
     T:
       get:
         operationId: a
+        parameters:
+          - name: q
+            in: query
+            schema:
+              type: object
+              properties:
+                x:
+                  type: string
         responses:
           "200":
             description: ''
