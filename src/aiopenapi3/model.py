@@ -766,7 +766,7 @@ class Model:  # (BaseModel):
             """
             https://docs.pydantic.dev/latest/usage/fields/#numeric-constraints
             """
-            from . import v20, v30, v31
+            from . import v20, v30, v31, v32
 
             if isinstance(schema, (v20.Schema, v30.Schema)):
                 mof: tuple[str, str] = ("multipleOf", "multiple_of")
@@ -783,7 +783,7 @@ class Model:  # (BaseModel):
                             args[t1] = v
                         else:
                             args[t0] = v
-            elif isinstance(schema, v31.Schema):
+            elif isinstance(schema, (v31.Schema, v32.Schema)):
                 for k, m in {
                     "multipleOf": "multiple_of",
                     "exclusiveMaximum": "lt",
