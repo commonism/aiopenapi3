@@ -23,6 +23,7 @@ from aiopenapi3.errors import (
     OperationParameterValidationError,
     ReferenceResolutionError,
 )
+from aiopenapi3.plugin import Init
 
 URLBASE = "/"
 
@@ -766,8 +767,18 @@ def test_paths_response_reference_chain(httpx2_mock, with_paths_response_referen
 def test_paths_pathitem_reference_chain(httpx2_mock, with_paths_pathitem_reference_chain):
     httpx2_mock.add_response(json="a")
     httpx2_mock.add_response(json="b")
-    api = OpenAPI(URLBASE, with_paths_pathitem_reference_chain, session_factory=httpx2.Client)
+    resolved = []
+
+    class Resolved(Init):
+        def resolved(self, ctx):
+            resolved.extend(ctx.resolved)
+            return ctx
+
+    api = OpenAPI(URLBASE, with_paths_pathitem_reference_chain, session_factory=httpx2.Client, plugins=[Resolved()])
     assert list(api._) == ["a", "b"]
+    # the Schemas of their operations are collected as those of other operations
+    schema = api._.a.operation.parameters[0].schema_
+    assert any(i is schema for i in resolved)
     assert api._.a() == "a"
     assert api.createRequest(("/b", "get"))() == "b"
 
