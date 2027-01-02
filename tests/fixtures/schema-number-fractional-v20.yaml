@@ -1,0 +1,37 @@
+swagger: "2.0"
+info:
+  title: fractional numbers in schema and parameter keywords
+  version: 0.0.0
+
+definitions:
+  Speed:
+    type: number
+    multipleOf: 0.25
+
+paths:
+  /speed:
+    get:
+      parameters:
+        - name: speed
+          in: query
+          type: number
+          minimum: 0.25
+          maximum: 1.5
+          multipleOf: 0.25
+        - name: speeds
+          in: query
+          type: array
+          items:
+            type: number
+            minimum: 0.25
+            maximum: 1.5
+            multipleOf: 0.25
+      responses:
+        "200":
+          description: ''
+          headers:
+            X-Speed:
+              type: number
+              minimum: 0.25
+              maximum: 1.5
+              multipleOf: 0.25
