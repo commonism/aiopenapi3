@@ -1,4 +1,5 @@
 import copy
+import json
 import typing
 import uuid
 from datetime import UTC, datetime
@@ -618,6 +619,14 @@ def test_schema_baseurl_v20(with_schema_baseurl_v20):
 def test_schema_ref_nesting(with_schema_ref_nesting):
     for i in range(10):
         OpenAPI("/", with_schema_ref_nesting)
+
+
+def test_schema_ref_chain(httpx2_mock, with_schema_ref_chain):
+    httpx2_mock.add_response(json={"R": 2})
+    api = OpenAPI("/", with_schema_ref_chain, session_factory=httpx2.Client)
+    assert api._.color(parameters={"r": 1}, data={"R": 1}).R == 2
+    request = httpx2_mock.get_requests()[-1]
+    assert (request.url.params["r"], json.loads(request.content)) == ("1", {"R": 1})
 
 
 @pytest.mark.parametrize(
