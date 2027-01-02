@@ -763,6 +763,15 @@ def test_paths_response_reference_chain(httpx2_mock, with_paths_response_referen
         OpenAPI(URLBASE, spec)
 
 
+def test_paths_pathitem_reference_chain(httpx2_mock, with_paths_pathitem_reference_chain):
+    httpx2_mock.add_response(json="a")
+    httpx2_mock.add_response(json="b")
+    api = OpenAPI(URLBASE, with_paths_pathitem_reference_chain, session_factory=httpx2.Client)
+    assert list(api._) == ["a", "b"]
+    assert api._.a() == "a"
+    assert api.createRequest(("/b", "get"))() == "b"
+
+
 def test_paths_response_schema_missing(httpx2_mock, petstore_expanded):
     from aiopenapi3 import ResponseSchemaError
 

@@ -14,7 +14,7 @@ import yarl
 
 from aiopenapi3.errors import ContentLengthExceededError
 
-from .base import HTTP_METHODS, ReferenceBase
+from .base import HTTP_METHODS, _pathitem
 from .errors import OperationIdDuplicationError, RequestError
 from .version import __version__
 
@@ -658,9 +658,7 @@ class OperationIndex:
             pi: PathItemType
             for pi in api.paths.values():
                 op: OperationType
-                if pi.ref:
-                    #                    pi = pi.ref._target
-                    pi = cast("PathItemType", cast(ReferenceBase, pi.ref)._target)
+                pi = cast("PathItemType", _pathitem(pi))
 
                 for method in pi.model_fields_set & HTTP_METHODS:
                     op = getattr(pi, method)
@@ -714,9 +712,8 @@ class OperationIndex:
         for path, pi in self._root.paths.items():
             op: OperationType
             servers: Sequence[ServerType] | None
-            if pi.ref:
-                # _resolve_references replaced the $ref string with a Reference
-                pi = cast("PathItemType", cast(ReferenceBase, pi.ref)._target)
+            # _resolve_references replaced the $ref string with a Reference
+            pi = cast("PathItemType", _pathitem(pi))
             for method in pi.model_fields_set & HTTP_METHODS:
                 op = getattr(pi, method)
                 if op.operationId is None:

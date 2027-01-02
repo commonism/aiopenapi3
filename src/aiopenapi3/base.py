@@ -336,6 +336,23 @@ def _follow(r: Any, t: type[_T]) -> _T:
     return r
 
 
+def _pathitem(pi: Any) -> Any:
+    """
+    the Path Item pi leads to - through References and Path Items with a $ref of their own
+    a $ref to another kind of object, or back to one passed, ends there - as one step did
+    """
+    passed: set[int] = set()
+    while id(pi) not in passed:
+        passed.add(id(pi))
+        if isinstance(pi, ReferenceBase):
+            pi = pi._target
+        elif isinstance(pi, PathItemBase) and (ref := getattr(pi, "ref", None)):
+            pi = ref
+        else:
+            break
+    return pi
+
+
 class ParameterBase:
     @staticmethod
     def _encode_path_param(value: Any) -> str:

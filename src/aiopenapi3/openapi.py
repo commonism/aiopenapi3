@@ -14,7 +14,7 @@ from pydantic import BaseModel
 import aiopenapi3.request
 
 from . import log, v20, v30, v31, v32
-from .base import DiscriminatorBase, ObjectExtended, ReferenceBase, RootBase, SchemaBase, _follow
+from .base import DiscriminatorBase, ObjectExtended, ReferenceBase, RootBase, SchemaBase, _follow, _pathitem
 from .errors import HTTPClientError, HTTPServerError, ReferenceResolutionError
 from .json import JSONReference
 from .loader import Loader, NullLoader
@@ -389,8 +389,7 @@ class OpenAPI:
         elif isinstance(self._root, (v30.Root, v31.Root, v32.Root)):
             if self.paths:
                 for path, obj in self.paths.items():
-                    if obj.ref:
-                        obj = cast("PathItemType", cast(ReferenceBase, obj.ref)._target)
+                    obj = cast("PathItemType", _pathitem(obj))
                     for m in obj.model_fields_set & HTTP_METHODS:
                         op = getattr(obj, m)
                         op._validate_path_parameters(obj, path, (m, typing.cast(str, op.operationId)))
@@ -734,8 +733,7 @@ class OpenAPI:
             else:
                 path, method = operationId
                 pathitem = self._root.paths[path]
-                if pathitem.ref:
-                    pathitem = pathitem.ref._target
+                pathitem = _pathitem(pathitem)
 
                 if method in HTTP_METHODS:
                     operation = getattr(pathitem, method)
