@@ -614,6 +614,11 @@ def with_schema_number_fractional_v20():
 
 
 @pytest.fixture
+def with_schema_number_limits(openapi_version):
+    yield _get_parsed_yaml("schema-number-limits.yaml", openapi_version)
+
+
+@pytest.fixture
 def with_schema_pathitems(openapi_version):
     yield _get_parsed_yaml("schema-pathitems.yaml")
 

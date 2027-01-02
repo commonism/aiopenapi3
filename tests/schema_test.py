@@ -486,6 +486,26 @@ def test_schema_constraints_exclusive(with_schema_constraints_exclusive_vXX):
                 A(i)
 
 
+def _number_limits(schemas, limits):
+    for name, valid, invalid in limits:
+        m = schemas[name].get_type()
+        for v in valid:
+            assert m.model_validate(v).root == v
+        for v in invalid:
+            with pytest.raises(ValidationError):
+                m.model_validate(v)
+
+
+def test_schema_number_limits(openapi_version, with_schema_number_limits):
+    api = OpenAPI("/", with_schema_number_limits)
+    _number_limits(
+        api.components.schemas,
+        [
+            ("Even", [2, 4, 8], [0, 3, 10]),
+        ],
+    )
+
+
 def test_schema_number_fractional(openapi_version, with_schema_number_fractional):
     spec = copy.deepcopy(with_schema_number_fractional)
     if openapi_version.minor >= 1:

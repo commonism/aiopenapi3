@@ -1,0 +1,13 @@
+openapi: 3.1.0
+info:
+  title: numeric limits of integer schemas
+  version: 0.0.0
+paths: {}
+
+components:
+  schemas:
+    Even:
+      type: integer
+      minimum: 2
+      maximum: 8
+      multipleOf: 2
