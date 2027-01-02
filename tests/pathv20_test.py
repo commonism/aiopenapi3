@@ -95,6 +95,13 @@ def test_paths_v20_response_reference(httpx2_mock, with_paths_response_reference
     assert list(api._) == ["a"]
     assert api.createRequest(("/b", "get"))() == "b"
 
+    # a reference to another kind of object
+    spec = copy.deepcopy(with_paths_response_reference_v20)
+    spec["definitions"] = {"S": {"type": "string"}}
+    spec["paths"]["/a"]["get"]["responses"]["200"] = {"$ref": "#/definitions/S"}
+    with pytest.raises(TypeError, match="#/definitions/S: Schema, not Response"):
+        OpenAPI("https://example.org/", spec, session_factory=httpx2.Client)
+
 
 def test_paths_security_v20_parse(with_paths_security_v20):
     api = OpenAPI(URLBASE, with_paths_security_v20)
